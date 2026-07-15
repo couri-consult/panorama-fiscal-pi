@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+*.pyc
+.env
+*.token
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.claude/
+.vscode/
