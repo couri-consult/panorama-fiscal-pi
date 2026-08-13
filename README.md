@@ -1,36 +1,36 @@
 # Panorama Fiscal do Piauí
 
-Painel de indicadores fiscais do estado do **Piauí**, montado a partir de **dados abertos
-oficiais**: o **SICONFI/Tesouro Nacional** (RREO + RGF, `id_ente=22`) e os relatórios de
-**CAPAG** da STN. Página estática única e **autocontida** (`index.html`): todos os dados,
-o CSS e o motor de gráficos (SVG próprio, sem bibliotecas externas) estão embutidos no
-próprio arquivo — abre por duplo-clique (`file://`) ou servido por HTTP, sem build.
+Painel de indicadores fiscais do estado do **Piauí** (2017–2026), a partir de **dados abertos
+oficiais**: **SICONFI/Tesouro Nacional** (RREO + RGF + DCA, `id_ente=22`), os relatórios de
+**CAPAG** da STN e o **IPCA** (BCB) para deflacionar.
+
+Página estática única e **autocontida** (`index.html`): todos os dados, o CSS e o motor de
+gráficos (SVG próprio, sem bibliotecas nem CDN) estão embutidos no arquivo. Abre por
+duplo-clique (`file://`) ou servido por HTTP — sem build para exibir.
 
 **🔗 Painel no ar:** https://couri-consult.github.io/panorama-fiscal-pi/
 
-> **Atualização (ago/2026):** o `index.html` passou a ser a **versão detalhada** do painel
-> (15 seções: valores reais deflacionados pelo IPCA, crescimento por componente,
-> decomposição da dívida/RCL, radiografia das inversões, investimento direto × ampliado,
-> limites da LRF, CAPAG, leitura crítica e síntese). A versão anterior — modular, com
-> `data.json` + Chart.js — foi preservada em **[`index-antigo.html`](index-antigo.html)**.
+O painel tem 15 seções: resultado primário e corrente; composição da despesa; receitas;
+valores reais e crescimento por componente; radiografia das inversões; investimento direto ×
+ampliado; endividamento; decomposição da dívida/RCL; despesa com pessoal (LRF); limites de
+endividamento; disponibilidade de caixa; CAPAG; tabela histórica; leitura crítica; e síntese.
 
 ---
 
-## Destaques do Piauí (2025)
+## Destaques do Piauí
 
 | Indicador | Valor | Leitura |
 |---|---|---|
-| Investimento / RCL | **~17,0%** | **1º lugar no Brasil** (2024) — investimento público direto real +216% desde 2017 |
-| Nota CAPAG | **B+** | consolidada 2024–2025; melhorou frente a "C" (2018/2020) |
-| Despesa com pessoal | **37,8% da RCL** | saneada: caiu de ~48% (2017–2019, acima do prudencial) para folga confortável |
-| Dívida Consolidada Líquida | **71% da RCL** | ainda abaixo do teto de 200%, mas **em alta acelerada** (era 41% em 2017) |
-| Operações de crédito | **15,4% da RCL** | **coladas no teto anual de 16%** do Senado — principal ponto de atenção |
-| Resultado primário | **déficit** | negativo em vários anos — padrão de um Estado que se endivida para investir |
+| Investimento / RCL | **~17%** | **1º lugar no Brasil** (2024); investimento real +216% desde 2017 |
+| Dívida Consolidada Líquida | **71% da RCL** (2025) | abaixo do teto (200%), mas **em alta acelerada** (era 41% em 2017) |
+| Operações de crédito | **15,4% da RCL** | **coladas no teto anual de 16%** — principal ponto de atenção |
+| Despesa com pessoal | **37,8% da RCL** | saneada: caiu de ~48% (2017–2019, acima do prudencial) |
+| Resultado primário | **déficit** | padrão de um Estado que se endivida para investir |
+| Nota CAPAG | **B+** (2024–2025) | melhorou frente a "C" (2018/2020) |
 
-Retrato-síntese: **um Estado pequeno e dependente de transferências (~64% da receita
-corrente) que se alavancou de forma agressiva para investir** — investimento recorde no
-país, financiado por operações de crédito, com dívida subindo rápido, mas ainda dentro dos
-limites legais e com o pessoal saneado.
+Retrato-síntese: **um Estado pequeno e dependente de transferências (~64% da receita corrente)
+que se alavancou de forma agressiva para investir** — investimento recorde no país, financiado
+por operações de crédito, com dívida subindo rápido, mas ainda dentro dos limites legais.
 
 ---
 
@@ -38,78 +38,75 @@ limites legais e com o pessoal saneado.
 
 ```
 panorama-fiscal-pi/
-├── index.html          # Painel atual (detalhado, autocontido). Dados + CSS + JS/SVG inline.
-├── index-antigo.html   # Versão anterior (modular): lê data.json e usa Chart.js (CDN).
-├── data.json           # Dados da versão anterior. Gerado por scripts/build_pi.py.
-├── data.js             # window.PI_DATA = {...} — cópia p/ abrir a versão anterior via file://.
-├── styles/tokens.css   # Design tokens da versão anterior.
+├── index.html          # O painel (autocontido). Dados + CSS + JS/SVG inline.
 ├── capag/              # CSVs anuais da CAPAG (download manual do Tesouro), 2018–2025.
-└── scripts/            # Pipeline da versão anterior (build_pi.py, loaders/, transforms.py).
+└── scripts/            # Pipeline de atualização
+    ├── build.py        # Orquestrador: coleta, deflaciona e reembute os dados no index.html.
+    ├── collect.py      # Baixa RREO/RGF do SICONFI (parametrizado por ente) → raw/.
+    ├── process.py      # Consolida o dataset fiscal.
+    ├── capag.py        # Extrai a série da CAPAG do estado dos CSVs em capag/.
+    ├── deflate.py      # Deflaciona pelo IPCA (BCB SGS 433) e decompõe a dívida/RCL.
+    └── inversoes.py    # Detalha as inversões financeiras por elemento (DCA-Anexo I-D).
 ```
 
-- **`index.html` (atual)** não depende de `data.json`, `data.js`, `styles/`, `scripts/` nem
-  de CDN — é totalmente autossuficiente. É só abrir/servir o arquivo.
-- **`index-antigo.html`** continua funcionando com os arquivos modulares (`data.json` etc.)
-  e o `scripts/build_pi.py`.
+O `index.html` **não depende** de nenhum outro arquivo em runtime — é totalmente
+autossuficiente. Os scripts servem só para **regerar** os dados nele embutidos.
 
 ---
 
-## Como atualizar os dados
-
-O painel atual (`index.html`) tem os dados **embutidos**; para regerá-los usa-se um pipeline
-parametrizado por ente (SICONFI RREO Anexos 01/03/06 + RGF Anexos 01–05, DCA-Anexo I-D para
-inversões, IPCA da série 433 do BCB para deflacionar, e os CSVs da CAPAG). Esse pipeline vive
-no projeto irmão `panorama-fiscal-sp/data/` (scripts `collect.py`, `process.py`, `capag.py`,
-`deflate.py`, `inversoes.py`), executado com `ENTE=22 UF=PI`. O `index.html` é então
-remontado embutindo os JSON gerados.
-
-> A versão anterior (`index-antigo.html`) continua sendo atualizada por
-> `python scripts/build_pi.py`, que reescreve `data.json` + `data.js`.
-
-### Publicar
+## Atualizar os dados
 
 ```bash
-git add -A && git commit -m "atualiza painel do Piauí" && git push
+pip install requests            # uma vez
+
+python scripts/build.py         # coleta SICONFI + IPCA, deflaciona e reembute no index.html
+
+git commit -am "atualiza dados" # revise o painel antes
+git push
 ```
 
-O GitHub Pages republica em ~30–90s após o push (branch `main`, raiz `/`). Para forçar
-reload no navegador: `Ctrl+Shift+R`.
+`build.py` faz tudo: busca o IPCA no BCB, roda o pipeline do SICONFI (`ENTE=22`), gera as séries
+(inclusive as deflacionadas, base = preços do último ano completo) e **substitui apenas os 4
+blocos de dados** do `index.html`, preservando todo o texto e o layout. Arquivos transitórios
+ficam em `scripts/_build/` (ignorado pelo git). O GitHub Pages republica ~30–90s após o push
+(branch `main`, raiz `/`); force reload com `Ctrl+Shift+R`.
 
-### Atualizar a CAPAG
+**Frequência das fontes:** RREO é bimestral, RGF é quadrimestral, IPCA é mensal, CAPAG é anual.
+Vale reatualizar algumas vezes por ano.
 
-Baixe o CSV anual em
+### Atualizar a CAPAG (anual)
+
+Baixe o CSV em
 [tesourotransparente.gov.br → CAPAG](https://www.tesourotransparente.gov.br/temas/estados-e-municipios/capacidade-de-pagamento-capag),
-salve como `capag/capagdosestados{ANO}.csv` e regere os dados.
+salve como `capag/capagdosestados{ANO}.csv` e rode `python scripts/build.py`.
 
 ---
 
-## Fontes por indicador (painel atual)
+## Fontes por indicador
 
-| Campo | Fonte | Notas |
-|---|---|---|
-| Receitas e despesas por natureza | SICONFI RREO Anexo 01 | realizada (receita) / liquidada (despesa), id_ente=22 |
-| RCL | SICONFI RREO Anexo 03 / RGF Anexo 01 | últimos 12 meses |
-| Resultado primário | SICONFI RREO Anexo 06 | valor oficial "acima da linha" |
-| Dívida (DC, DCL), % da RCL | SICONFI RGF Anexo 02 | saldo ao fim do período |
-| Pessoal / LRF (DTP) | SICONFI RGF Anexo 01 | Executivo estadual: limites 44,1% / 46,55% / 49% |
-| Operações de crédito e garantias | SICONFI RGF Anexos 04 e 03 | limites de 16% e 22% da RCL |
-| Disponibilidade de caixa | SICONFI RGF Anexo 05 | bruta e líquida |
-| Inversões financeiras (detalhe) | SICONFI DCA-Anexo I-D, grupo 4.5 | por elemento de despesa |
-| Deflator (valores reais) | IPCA — BCB SGS série 433 | média anual, base 2025 |
-| Nota CAPAG + histórico | CSVs locais `capag/` | atualização anual da STN |
+| Campo | Fonte |
+|---|---|
+| Receitas e despesas por natureza | SICONFI RREO Anexo 01 (realizada / liquidada) |
+| RCL | SICONFI RREO Anexo 03 / RGF Anexo 01 (12 meses) |
+| Resultado primário | SICONFI RREO Anexo 06 (acima da linha) |
+| Dívida (DC, DCL) e % da RCL | SICONFI RGF Anexo 02 |
+| Pessoal / LRF (DTP) | SICONFI RGF Anexo 01 (limites 44,1% / 46,55% / 49%) |
+| Operações de crédito e garantias | SICONFI RGF Anexos 04 e 03 (limites 16% e 22%) |
+| Disponibilidade de caixa | SICONFI RGF Anexo 05 |
+| Inversões financeiras (detalhe) | SICONFI DCA-Anexo I-D, grupo 4.5 |
+| Deflator (valores reais) | IPCA — BCB SGS série 433 (média anual) |
+| Nota CAPAG + histórico | CSVs locais em `capag/` |
 
-Cifras em reais correntes (salvo séries deflacionadas, marcadas como "base 2025"); dados
-parciais de 2026 sinalizados no painel. Formatação numérica em padrão brasileiro
-(`.` milhar, `,` decimal), copy em pt-BR.
+Cifras em reais correntes (salvo séries deflacionadas, marcadas "base 2025"); dados parciais de
+2026 sinalizados no painel. Formatação em padrão brasileiro (`.` milhar, `,` decimal), pt-BR.
 
 ---
 
-## Adaptando para outro estado
+## Adaptar para outro estado
 
-Todo o pipeline em `panorama-fiscal-sp/data/` é parametrizado por ente (`ENTE`, `UF`,
-`DATADIR`, `FISCAL_JSON`, `CAPAG_JSON`). O painel de São Paulo (id_ente=35) usa exatamente os
-mesmos scripts e o mesmo motor de gráficos — muda apenas o texto analítico, que é específico
-de cada estado.
+No topo de `scripts/build.py`, troque `ENTE` / `UF` / `NOME`. Todo o pipeline é parametrizado
+por ente — o painel de São Paulo (`id_ente=35`) usa exatamente os mesmos scripts e o mesmo
+motor de gráficos; muda apenas o texto analítico, específico de cada estado.
 
 ---
 
@@ -117,4 +114,4 @@ de cada estado.
 
 - **SICONFI / Tesouro Nacional** — https://apidatalake.tesouro.gov.br/docs/siconfi/
 - **CAPAG / Tesouro Transparente** — https://www.tesourotransparente.gov.br/temas/estados-e-municipios/capacidade-de-pagamento-capag
-- **IPCA (deflator)** — Banco Central, série SGS 433
+- **IPCA** — Banco Central do Brasil, série SGS 433

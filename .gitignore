@@ -9,3 +9,7 @@ __pycache__/
 Thumbs.db
 .claude/
 .vscode/
+
+# build do painel (transitórios)
+scripts/_build/
+scripts/ipca_433.json
