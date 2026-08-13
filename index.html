@@ -3,508 +3,1242 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Panorama Fiscal do Piauí</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
-<!-- Dados embutidos (window.PI_DATA) — gerado por scripts/build_pi.py junto do data.json.
-     Permite abrir o painel direto com duplo-clique (file://), sem servidor HTTP. -->
-<script src="data.js"></script>
-<style>
-@import url('styles/tokens.css');
-:root{
-  /* Verde */
-  --g800:#1B5E20;--g700:#2E7D32;--g600:#4CAF50;--g500:#4CAF50;--g300:#66BB6A;--g200:#A5D6A7;--g100:#E8F5E9;
-  /* Semânticas */
-  --red:#c0392b;--amber:#c47a10;--blue:#1a5fa6;
-  /* Neutros */
-  --lgray:#6B7280;--muted:#6B7280;
-  /* Superfícies */
-  --bg:#F5F5F5;--card:#FFFFFF;--border:#E5E7EB;--text:#1A1A1A;
-  /* Tipografia */
-  --font-title:'Poppins',sans-serif;--font-body:'Inter',sans-serif;
-  /* Forma */
-  --radius:14px;--shadow:0 1px 3px rgba(0,0,0,0.06),0 1px 2px rgba(0,0,0,0.04);
-}
-*{box-sizing:border-box;margin:0;padding:0;}
-body{font-family:var(--font-body);background:var(--color-surface-alt);color:var(--color-text-on-light);font-size:15px;line-height:1.6;}
-.header{background:var(--gradient-hero);padding:28px 32px 22px;position:relative;overflow:hidden;}
-.header::before{content:'';position:absolute;inset:0;background-image:var(--pattern-foliage);opacity:0.06;pointer-events:none;}
-.header h1{font-size:var(--text-h1);font-weight:var(--weight-bold);color:var(--color-text-on-dark);font-family:var(--font-display);position:relative;}
-.header p{font-size:var(--text-small);color:rgba(255,255,255,0.78);margin-top:var(--space-1);position:relative;}
-nav{background:var(--color-surface);border-bottom:1px solid var(--color-border);padding:0 32px;display:flex;position:sticky;top:0;z-index:var(--z-header);overflow-x:auto;box-shadow:var(--shadow-sm);}
-nav a{display:block;padding:14px 16px;font-size:13px;font-weight:var(--weight-medium);color:var(--color-text-muted);text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap;font-family:var(--font-body);transition:color var(--transition-fast),border-color var(--transition-fast);}
-nav a:hover{color:var(--color-bg-mid);border-color:var(--color-bg-soft);}
-nav a.active{color:var(--color-bg-deep);border-color:var(--color-accent);font-weight:var(--weight-semibold);}
-#loading{display:flex;flex-direction:column;align-items:center;justify-content:center;height:60vh;gap:16px;}
-.spinner{width:40px;height:40px;border:3px solid var(--color-surface-deep);border-top-color:var(--color-bg-mid);border-radius:50%;animation:spin .8s linear infinite;}
-@keyframes spin{to{transform:rotate(360deg);}}
-#loading p{color:var(--color-text-muted);font-size:14px;}
-main{max-width:1100px;margin:0 auto;padding:36px 24px 64px;}
-.section{margin-bottom:56px;scroll-margin-top:56px;}
-.section-title{font-size:11px;font-weight:var(--weight-semibold);letter-spacing:.1em;text-transform:uppercase;color:var(--color-bg-mid);border-bottom:2px solid var(--color-border-strong);padding-bottom:var(--space-2);margin-bottom:22px;font-family:var(--font-body);}
-.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:14px;margin-bottom:10px;}
-.kpi{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-card);padding:18px 16px 15px;border-top:3px solid var(--color-bg-soft);box-shadow:var(--shadow-card);transition:transform var(--transition-base),box-shadow var(--transition-base);}
-.kpi:hover{transform:translateY(-2px);box-shadow:var(--shadow-hover);}
-.kpi.red{border-top-color:var(--color-negative);}.kpi.amber{border-top-color:var(--color-warning);}.kpi.blue{border-top-color:var(--blue);}.kpi.green{border-top-color:var(--color-positive);}
-.gauge{margin-bottom:18px;}
-.gauge-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;}
-.gauge-name{font-size:13px;font-weight:var(--weight-semibold);color:var(--text);}
-.gauge-val{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:13px;font-weight:var(--weight-bold);}
-.gauge-val small{font-weight:400;color:var(--color-text-muted);font-size:11px;}
-.gauge-track{position:relative;height:14px;background:var(--g100,#E8F5E9);border:1px solid var(--color-border);border-radius:7px;overflow:hidden;}
-.gauge-fill{position:absolute;top:0;left:0;height:100%;border-radius:7px 0 0 7px;min-width:2px;}
-.gauge-alert{position:absolute;top:-2px;bottom:-2px;width:0;border-left:2px dashed var(--color-warning);z-index:2;}
-.gauge-sub{font-size:11px;color:var(--color-text-muted);margin-top:4px;}
-.kpi-val{font-size:20px;font-weight:var(--weight-bold);line-height:1.2;margin-bottom:var(--space-1);font-family:var(--font-mono);font-variant-numeric:tabular-nums;}
-.cv-green{color:var(--color-text-on-light);}.cv-red{color:var(--color-negative);}.cv-amber{color:var(--color-warning);}.cv-blue{color:var(--blue);}
-.kpi-label{font-size:var(--text-label);font-weight:var(--weight-semibold);color:var(--color-text-muted);margin-bottom:var(--space-1);letter-spacing:.02em;}
-.kpi-sub{font-size:var(--text-label);color:var(--color-text-subtle);}
-.two-col{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;}
-.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
-@media(max-width:700px){.two-col,.three-col{grid-template-columns:1fr;}}
-.card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-card);padding:var(--space-5) var(--space-5);box-shadow:var(--shadow-card);}
-.card+.card{margin-top:18px;}
-.card-title{font-size:var(--text-label);font-weight:var(--weight-semibold);text-transform:uppercase;letter-spacing:.07em;color:var(--color-bg-mid);margin-bottom:var(--space-3);line-height:1.5;font-family:var(--font-body);}
-.two-col>.card>.card-title:first-child,.two-col>div>.card>.card-title:first-child{min-height:36px;display:flex;align-items:flex-start;}
-table{width:100%;border-collapse:collapse;font-size:13.5px;}
-th{background:var(--color-surface-alt);color:var(--color-text-muted);font-weight:var(--weight-semibold);font-size:var(--text-label);padding:var(--space-2) var(--space-3);text-align:left;border-bottom:1px solid var(--color-border-strong);text-transform:uppercase;letter-spacing:.08em;}
-td{padding:var(--space-2) var(--space-3);border-bottom:1px solid var(--color-border);}
-tr:last-child td{border-bottom:none;}
-tr.hl-red td{background:var(--color-negative-bg);}tr.hl-green td{background:var(--color-positive-bg);}tr.hl-amber td{background:var(--color-warning-bg);}
-.badge{display:inline-block;padding:var(--space-1) var(--space-3);border-radius:var(--radius-pill);font-weight:var(--weight-bold);font-size:13px;}
-.badge-green{background:var(--color-positive-bg);color:var(--color-accent-dark);}.badge-red{background:var(--color-negative-bg);color:var(--color-negative);}.badge-amber{background:var(--color-warning-bg);color:var(--color-warning);}
-.has-tip{cursor:help;border-bottom:1px dashed var(--color-bg-soft);position:relative;}
-.has-tip .tip{display:none;position:absolute;left:0;top:calc(100% + 6px);z-index:var(--z-tooltip);background:var(--color-bg-deep);color:var(--color-text-on-dark);font-size:12px;line-height:1.5;padding:10px 13px;border-radius:var(--radius-input);width:280px;pointer-events:none;box-shadow:var(--shadow-soft);}
-.has-tip .tip::before{content:'';position:absolute;top:-5px;left:12px;border:5px solid transparent;border-bottom-color:var(--color-bg-deep);border-top:0;}
-.has-tip:hover .tip{display:block;}
-ul.dl{list-style:none;padding:0;}
-ul.dl li{padding:5px 0 5px 20px;position:relative;font-size:13.5px;border-bottom:1px solid var(--color-border);}
-ul.dl li:last-child{border-bottom:none;}
-ul.dl li::before{content:'';position:absolute;left:4px;top:13px;width:7px;height:7px;border-radius:50%;background:var(--color-bg-mid);}
-ul.dl li.azul::before{background:var(--blue);}ul.dl li.amarelo::before{background:var(--color-warning);}
-footer{text-align:center;font-size:var(--text-label);color:var(--color-text-muted);padding:var(--space-6);border-top:1px solid var(--color-border);}
-.fonte{font-size:11px;color:var(--color-text-subtle);margin-top:var(--space-3);padding-top:var(--space-2);border-top:1px dashed var(--color-border);word-break:break-all;}
-.fonte a{color:var(--color-bg-mid);text-decoration:none;}
-.fonte a:hover{text-decoration:underline;color:var(--color-accent-dark);}
-</style>
+<meta name="description" content="Painel de indicadores fiscais do Estado do Piauí (2017–2026) a partir de dados oficiais do SICONFI/Tesouro Nacional e da CAPAG da STN.">
+<title>Panorama Fiscal do Estado do Piauí · 2017–2026</title>
 </head>
 <body>
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#eef1f5; --surface:#ffffff; --surface-2:#f5f7fa; --panel-line:#e2e7ee;
+    --ink:#141a24; --ink-2:#54606f; --ink-3:#8290a1;
+    --accent:#1f5fa8; --accent-soft:#e7eff8;
+    --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --s6:#4a3aa7; --s7:#e34948;
+    --good:#1baf7a; --warn:#eda100; --crit:#e34948;
+    --grid:#eaeef3; --axis:#c4cdd8;
+    --serif:Georgia,"Iowan Old Style","Times New Roman",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --shadow:0 1px 2px rgba(20,26,36,.04),0 6px 20px rgba(20,26,36,.06);
+    --radius:14px;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:where(:not([data-theme="light"])){
+      color-scheme:dark;
+      --bg:#12161c; --surface:#1a2028; --surface-2:#20272f; --panel-line:#2b333d;
+      --ink:#f2f5f8; --ink-2:#aeb9c6; --ink-3:#76828f;
+      --accent:#5b9be6; --accent-soft:#1e2c3d;
+      --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#9085e9; --s7:#e66767;
+      --good:#2bbd88; --warn:#e0a800; --crit:#e66767;
+      --grid:#242c35; --axis:#3a444f;
+      --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 26px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#12161c; --surface:#1a2028; --surface-2:#20272f; --panel-line:#2b333d;
+    --ink:#f2f5f8; --ink-2:#aeb9c6; --ink-3:#76828f;
+    --accent:#5b9be6; --accent-soft:#1e2c3d;
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#9085e9; --s7:#e66767;
+    --good:#2bbd88; --warn:#e0a800; --crit:#e66767;
+    --grid:#242c35; --axis:#3a444f;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 26px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+    font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1200px;margin:0 auto;padding:32px 22px 80px;counter-reset:sec}
+  .tnum{font-variant-numeric:tabular-nums}
 
-<header class="header">
-  <h1>Panorama Fiscal do Piauí</h1>
-  <p id="hdr-ref">Carregando dados...</p>
-</header>
-<nav>
-  <a href="#visao-geral" class="active">Visão Geral</a>
-  <a href="#investimento">Investimento</a>
-  <a href="#capag">CAPAG e Caixa</a>
-  <a href="#endividamento">Endividamento</a>
-  <a href="#art167a">Art. 167-A</a>
-  <a href="#pessoal">Pessoal / LRF</a>
-  <a href="#agenda">Leitura</a>
-</nav>
+  /* ---- Header ---- */
+  header.hd{margin-bottom:26px}
+  .eyebrow{font-family:var(--sans);text-transform:uppercase;letter-spacing:.16em;
+    font-size:11.5px;font-weight:700;color:var(--accent);margin:0 0 10px}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(28px,4.4vw,42px);
+    line-height:1.08;letter-spacing:-.01em;margin:0 0 12px;text-wrap:balance}
+  .sub{font-size:16px;color:var(--ink-2);max-width:70ch;margin:0}
+  .meta-row{display:flex;flex-wrap:wrap;gap:8px 10px;margin-top:16px}
+  .chip{font-size:12px;color:var(--ink-2);background:var(--surface);border:1px solid var(--panel-line);
+    padding:5px 11px;border-radius:999px;box-shadow:var(--shadow)}
+  .chip b{color:var(--ink);font-weight:600}
 
-<div id="loading"><div class="spinner"></div><p>Carregando dados...</p></div>
+  /* ---- KPI cards ---- */
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:14px;margin:26px 0 8px}
+  .kpi{background:var(--surface);border:1px solid var(--panel-line);border-radius:var(--radius);
+    padding:16px 16px 14px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent)}
+  .kpi.g::before{background:var(--good)} .kpi.w::before{background:var(--warn)} .kpi.c::before{background:var(--crit)}
+  .kpi .lab{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-3);font-weight:600}
+  .kpi .val{font-family:var(--serif);font-size:27px;font-weight:700;margin:7px 0 2px;letter-spacing:-.01em}
+  .kpi .val small{font-size:14px;color:var(--ink-2);font-weight:400;font-family:var(--sans)}
+  .kpi .delta{font-size:12.5px;color:var(--ink-2)}
+  .kpi .delta .up{color:var(--good)} .kpi .delta .down{color:var(--crit)} .kpi .delta.inv .up{color:var(--crit)} .kpi .delta.inv .down{color:var(--good)}
+  .kpi .status{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-top:6px;display:inline-block}
+  .st-good{color:var(--good)} .st-warn{color:var(--warn)} .st-crit{color:var(--crit)}
 
-<main id="main" style="display:none">
-  <section class="section" id="visao-geral">
-    <div class="section-title">Visão Geral</div>
-    <div class="kpi-grid" id="kpi-grid"></div>
-    <p style="font-size:12px;color:var(--color-text-muted);margin-top:6px;">Fontes: Siconfi/STN · Tesouro Nacional (CAPAG) · IBGE — <span id="foot-ref"></span></p>
-  </section>
+  /* ---- Sections & panels ---- */
+  section{margin-top:34px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:4px;border-top:1px solid var(--panel-line);padding-top:26px;counter-increment:sec}
+  .sec-num{font-family:var(--serif);font-size:14px;color:var(--ink-3);font-weight:700}
+  .sec-num::before{content:counter(sec,decimal-leading-zero)}
+  h2{font-family:var(--serif);font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em}
+  .sec-desc{color:var(--ink-2);font-size:14.5px;margin:8px 0 18px;max-width:82ch}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px}
+  .panel{background:var(--surface);border:1px solid var(--panel-line);border-radius:var(--radius);
+    padding:18px 18px 14px;box-shadow:var(--shadow)}
+  .panel h3{font-size:15px;font-weight:700;margin:0 0 2px;color:var(--ink)}
+  .panel .psub{font-size:12.5px;color:var(--ink-3);margin:0 0 12px}
+  .chart{width:100%;position:relative}
+  .chart svg{width:100%;height:auto;display:block;overflow:visible}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:12.5px;color:var(--ink-2)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend i{width:11px;height:11px;border-radius:3px;display:inline-block;flex:none}
+  .legend i.ln{height:3px;border-radius:2px;width:16px}
 
-  <section class="section" id="investimento">
-    <div class="section-title">Investimento Público</div>
-    <div class="card">
-      <div class="card-title">Diagnóstico</div>
-      <ul class="dl" id="inv-diag"></ul>
+  /* axis / marks */
+  .gl{stroke:var(--grid);stroke-width:1}
+  .axl{fill:var(--ink-3);font-size:11px}
+  .axl.x{text-anchor:middle}
+  .thr{stroke-dasharray:4 4;stroke-width:1.4}
+  .thr-lab{font-size:10.5px;font-weight:600}
+  .dot-end{stroke:var(--surface);stroke-width:2}
+
+  /* tooltip */
+  .tt{position:fixed;pointer-events:none;background:var(--surface);border:1px solid var(--panel-line);
+    border-radius:9px;box-shadow:var(--shadow);padding:9px 11px;font-size:12px;color:var(--ink);
+    width:180px;opacity:0;transition:opacity .08s;z-index:50}
+  .tt .ty{font-weight:700;margin-bottom:5px;font-size:12.5px}
+  .tt .tr{display:flex;justify-content:space-between;gap:14px;align-items:center;line-height:1.5}
+  .tt .tr .k{display:inline-flex;align-items:center;gap:6px;color:var(--ink-2)}
+  .tt .tr .k i{width:9px;height:9px;border-radius:2px;flex:none}
+  .tt .tr .v{font-variant-numeric:tabular-nums;font-weight:600}
+  .hover-guide{stroke:var(--axis);stroke-width:1;stroke-dasharray:3 3;opacity:0}
+
+  /* CAPAG */
+  .capag-timeline{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin:4px 0 6px}
+  .capag-cell{background:var(--surface-2);border:1px solid var(--panel-line);border-radius:10px;
+    padding:12px 6px;text-align:center}
+  .capag-cell .yr{font-size:11.5px;color:var(--ink-3);font-weight:600}
+  .capag-cell .lt{font-family:var(--serif);font-size:30px;font-weight:700;line-height:1.1;margin-top:2px}
+  .lt.A{color:var(--good)} .lt.Bp{color:#7cae2e} .lt.B{color:var(--warn)} .lt.C{color:#e07a2e} .lt.D{color:var(--crit)}
+  .nota-badge{display:inline-block;min-width:20px;padding:1px 6px;border-radius:6px;font-weight:700;
+    font-size:12px;color:#fff;text-align:center}
+  .nb-A{background:var(--good)} .nb-B{background:var(--warn)} .nb-C{background:#e07a2e} .nb-D{background:var(--crit)}
+
+  /* limit bars */
+  .limbars{display:flex;flex-direction:column;gap:16px;margin-top:6px}
+  .limrow .lh{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+  .limrow .lh .ln{color:var(--ink-2)} .limrow .lh .lv{font-weight:700;font-variant-numeric:tabular-nums}
+  .track{position:relative;height:22px;background:var(--surface-2);border:1px solid var(--panel-line);
+    border-radius:7px;overflow:hidden}
+  .fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px 0 0 6px}
+  .limmark{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--crit)}
+  .limcap{font-size:11px;color:var(--ink-3);margin-top:5px;display:flex;justify-content:space-between}
+
+  /* table */
+  .tablewrap{overflow-x:auto;border:1px solid var(--panel-line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  table{border-collapse:collapse;width:100%;font-size:12.5px;background:var(--surface);min-width:820px}
+  th,td{padding:9px 11px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--panel-line)}
+  th{position:sticky;top:0;background:var(--surface-2);font-weight:700;color:var(--ink-2);font-size:11px;
+    text-transform:uppercase;letter-spacing:.04em;z-index:2}
+  td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:var(--surface);z-index:1}
+  th:first-child{z-index:3;background:var(--surface-2)}
+  tbody tr:hover td{background:var(--surface-2)}
+  td.grp{font-weight:700;color:var(--ink);background:var(--surface-2)!important;text-align:left}
+  .tnum{font-variant-numeric:tabular-nums}
+
+  /* takeaways */
+  .takeaways{background:var(--surface);border:1px solid var(--panel-line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:6px 4px}
+  .tk{display:flex;gap:14px;padding:16px 18px;border-bottom:1px solid var(--panel-line)}
+  .tk:last-child{border-bottom:none}
+  .tk .ic{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;
+    font-size:15px;font-weight:800;color:#fff;font-family:var(--serif)}
+  .ic.good{background:var(--good)} .ic.warn{background:var(--warn)} .ic.crit{background:var(--crit)} .ic.info{background:var(--accent)}
+  .tk .tx{font-size:14.5px}
+  .tk .tx b{color:var(--ink)}
+  .note{font-size:12.5px;color:var(--ink-3);margin-top:18px;line-height:1.5}
+  .foot{margin-top:30px;font-size:12px;color:var(--ink-3);border-top:1px solid var(--panel-line);padding-top:18px}
+  a.src{color:var(--accent);text-decoration:none;border-bottom:1px solid transparent}
+  a.src:hover{border-bottom-color:var(--accent)}
+  @media (max-width:560px){.capag-timeline{grid-template-columns:repeat(4,1fr)}}
+
+  /* debate */
+  .concept-row{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:stretch;margin:4px 0 20px}
+  .concept{background:var(--surface-2);border:1px solid var(--panel-line);border-radius:12px;padding:14px 16px}
+  .concept .ct{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;margin-bottom:6px}
+  .concept .cv{font-family:var(--serif);font-size:20px;font-weight:700;margin-bottom:4px}
+  .concept .cd{font-size:12.5px;color:var(--ink-2);line-height:1.45}
+  .concept.priv .ct{color:var(--s2)} .concept.priv .cv{color:var(--s2)}
+  .concept.pub .ct{color:var(--s1)} .concept.pub .cv{color:var(--s1)}
+  .concept-neq{display:grid;place-items:center;font-family:var(--serif);font-size:26px;color:var(--ink-3);font-weight:700}
+  .debate{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .pos{border:1px solid var(--panel-line);border-radius:12px;padding:4px 2px;overflow:hidden}
+  .pos-h{padding:12px 16px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px;
+    border-bottom:1px solid var(--panel-line)}
+  .pos.gov .pos-h{color:var(--good)} .pos.crit .pos-h{color:var(--crit)}
+  .pos-h .dot{width:9px;height:9px;border-radius:50%}
+  .pos.gov .dot{background:var(--good)} .pos.crit .dot{background:var(--crit)}
+  .pos ul{list-style:none;margin:0;padding:6px 16px 12px}
+  .pos li{font-size:13px;line-height:1.5;padding:9px 0;border-bottom:1px solid var(--panel-line);color:var(--ink-2)}
+  .pos li:last-child{border-bottom:none}
+  .pos li b{color:var(--ink)}
+  @media (max-width:640px){.concept-row{grid-template-columns:1fr}.concept-neq{transform:rotate(90deg);padding:2px}.debate{grid-template-columns:1fr}}
+</style>
+
+<div class="wrap">
+  <header class="hd">
+    <p class="eyebrow">Finanças Públicas Estaduais · SICONFI / STN</p>
+    <h1>Panorama Fiscal do Estado do Piauí</h1>
+    <p class="sub">Série histórica 2017–2026 construída a partir dos demonstrativos oficiais (RREO e RGF)
+      declarados pelo Governo do Piauí ao Tesouro Nacional, complementada pela série da Capacidade de Pagamento
+      (CAPAG) da STN. Valores nominais correntes, em reais.</p>
+    <div class="meta-row">
+      <span class="chip">Ente: <b>Governo do Estado do Piauí</b> (cod. IBGE 22)</span>
+      <span class="chip">Fonte: <b>API SICONFI</b> · RREO Anexos 01/03/06 · RGF Anexos 01–05</span>
+      <span class="chip">RREO: <b>até dez</b> (2026 até jun) · RGF: <b>3º quadrim.</b> (2026 1º)</span>
+      <span class="chip" id="chip-2026">2026 = <b>dados parciais</b> no ano</span>
     </div>
-    <div class="card">
-      <div class="card-title">Ranking Investimento/RCL por estado — 2025</div>
-      <div id="inv-chart-wrap" style="position:relative;"><canvas id="chartInv" role="img" aria-label="Ranking de investimento/RCL por estado"></canvas></div>
-      <div class="fonte" id="fonte-investimentos">Fonte: Siconfi/Tesouro</div>
-    </div>
-  </section>
+  </header>
 
-  <section class="section" id="capag">
-    <div class="section-title">CAPAG e Disponibilidade de Caixa</div>
-    <div class="card">
-      <div class="card-title">CAPAG — Nota Consolidada: <span style="color:var(--color-accent-dark);font-size:18px;font-weight:700;" id="capag-nota"></span></div>
-      <table id="capag-table"></table>
-      <div style="margin-top:18px;">
-        <div class="card-title" style="margin-bottom:10px;">Histórico consolidado</div>
-        <table id="capag-hist"></table>
+  <div class="kpis" id="kpis"></div>
+  <p class="note" id="kpi-note"></p>
+
+  <!-- 1 Resultados -->
+  <section>
+    <div class="sec-head"><span class="sec-num"></span><h2>Resultado primário e resultado corrente</h2></div>
+    <p class="sec-desc">O resultado primário (receitas menos despesas não financeiras) mede o esforço fiscal do
+      exercício; o resultado corrente (receita corrente menos despesa corrente) mede a poupança gerada para
+      financiar investimentos e amortizar dívida. Ambos em R$ bilhões, base liquidada.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Resultado primário — acima da linha</h3>
+        <p class="psub">Barras · R$ bilhões · exercícios encerrados 2017–2025</p>
+        <div class="chart" id="c-prim"></div>
       </div>
-      <div class="fonte">Fonte: <a href="https://www.tesourotransparente.gov.br/temas/estados-e-municipios/capacidade-de-pagamento-capag" target="_blank" rel="noopener">tesourotransparente.gov.br/temas/estados-e-municipios/capacidade-de-pagamento-capag</a></div>
-    </div>
-    <div class="card">
-      <div class="card-title">Disponibilidade de caixa (R$ bi)</div>
-      <div style="position:relative;height:200px;"><canvas id="chartCaixa" role="img" aria-label="Evolução da disponibilidade de caixa do Piauí"></canvas></div>
-      <div style="display:flex;gap:16px;margin-top:8px;font-size:11.5px;color:var(--color-text-muted);">
-        <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--color-bg-soft);margin-right:4px;"></span>Caixa líquido</span>
-        <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--color-warning);margin-right:4px;"></span>Rec. não vinculados</span>
+      <div class="panel"><h3>Resultado corrente (poupança em conta corrente)</h3>
+        <p class="psub">Receita corrente − despesa corrente · R$ bilhões</p>
+        <div class="chart" id="c-corr"></div>
       </div>
-      <div class="fonte" id="fonte-caixa">Fonte: Siconfi/Tesouro</div>
     </div>
   </section>
 
-  <section class="section" id="endividamento">
-    <div class="section-title">Endividamento e limites do Senado</div>
-    <div class="two-col">
-      <div class="card">
-        <div class="card-title">Limites de endividamento — <span id="div-periodo"></span></div>
-        <div id="endiv-gauges"></div>
-        <div style="font-size:11px;color:var(--color-text-muted);margin-top:2px;">
-          <span style="display:inline-block;width:0;border-left:2px dashed var(--color-warning);height:10px;vertical-align:middle;margin-right:5px;"></span>linha tracejada = limite de alerta (90% do teto)
+  <!-- 2 Despesa corrente -->
+  <section>
+    <div class="sec-head"><span class="sec-num"></span><h2>Composição da despesa</h2></div>
+    <p class="sec-desc">Despesa corrente decomposta em pessoal e encargos, juros e encargos da dívida e outras
+      despesas correntes; despesa de capital em investimentos, inversões financeiras e amortização da dívida.
+      Base liquidada, R$ bilhões, exercícios encerrados.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Despesa corrente por natureza</h3>
+        <p class="psub">Empilhado · R$ bilhões · 2017–2025</p>
+        <div class="chart" id="c-despcorr"></div>
+        <div class="legend" id="l-despcorr"></div>
+      </div>
+      <div class="panel"><h3>Despesa de capital por natureza</h3>
+        <p class="psub">Empilhado · R$ bilhões · 2017–2025</p>
+        <div class="chart" id="c-despcap"></div>
+        <div class="legend" id="l-despcap"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 Receitas -->
+  <section>
+    <div class="sec-head"><span class="sec-num"></span><h2>Receitas correntes e arrecadação de impostos</h2></div>
+    <p class="sec-desc">Receita corrente total e a parcela tributária (impostos, taxas e contribuições de melhoria),
+      que responde por cerca de três quartos da receita corrente do Estado. R$ bilhões, base realizada.</p>
+    <div class="panel"><h3>Receita corrente × impostos, taxas e contribuições</h3>
+      <p class="psub">Linhas · R$ bilhões · 2017–2025</p>
+      <div class="chart" id="c-rec"></div>
+      <div class="legend" id="l-rec"></div>
+    </div>
+  </section>
+
+  <!-- NEW Valores reais -->
+  <section>
+    <div class="sec-head"><span class="sec-num"></span><h2>Valores reais e crescimento por componente</h2></div>
+    <p class="sec-desc">Séries deflacionadas pelo IPCA (média anual, <b>base = preços de 2025</b>), o que remove o
+      efeito da inflação — <b>+50,6% acumulados de 2017 a 2025</b> e <b>+14,6% de 2022 a 2025</b>. Em termos reais
+      fica nítido qual gasto de fato cresceu. Ranking do crescimento real acumulado por componente no período
+      completo e apenas na gestão Fonteles (2022 = último ano herdado → 2025).</p>
+    <div class="panel" style="margin-bottom:18px">
+      <h3>Trajetória real — número-índice (2017 = 100, preços de 2025)</h3>
+      <p class="psub">Linhas · deflacionado pelo IPCA · exercícios encerrados 2017–2025</p>
+      <div class="chart" id="c-realidx"></div>
+      <div class="legend" id="l-realidx"></div>
+    </div>
+    <div class="grid2">
+      <div class="panel"><h3>Crescimento real acumulado · período completo</h3>
+        <p class="psub">Variação real % · 2017 → 2025 · ordenado</p>
+        <div class="chart" id="c-rankfull"></div>
+      </div>
+      <div class="panel"><h3>Crescimento real acumulado · gestão Fonteles</h3>
+        <p class="psub">Variação real % · 2022 → 2025 · ordenado</p>
+        <div class="chart" id="c-ranktarc"></div>
+      </div>
+    </div>
+    <p class="note">Leitura: o retrato é de um Estado que <b>se endivida para investir</b>. No período completo, os
+      itens que mais cresceram em termos reais são <b>investimentos (+216%)</b>, <b>despesa de capital (+227%)</b> e
+      o <b>serviço da dívida — juros +482%</b> (de base baixa); o <b>pessoal cresceu bem menos (+25%) que a
+      receita (+55%)</b>, aliviando a folha. Na gestão Fonteles o padrão se mantém (investimentos +21%, juros
+      +281%). As duas seções seguintes detalham o investimento e o seu financiamento.</p>
+  </section>
+
+  <!-- NEW Radiografia inversões -->
+  <section>
+    <div class="sec-head"><span class="sec-num"></span><h2>Radiografia das inversões financeiras</h2></div>
+    <p class="sec-desc">No Piauí, as inversões financeiras são um grupo <b>pequeno</b> (R$ 0,85 bi em 2025) e
+      quase inteiramente de um único tipo: <b>aumento de capital de empresas estatais</b>. Não há aportes de PPP
+      nem operações intraorçamentárias relevantes — diferentemente de estados que usam concessões em larga escala.
+      Cresceram muito em termos relativos (+398% na gestão), mas de base baixa: <b>não são o motor do
+      investimento do Piauí</b>, que é feito majoritariamente de forma direta (obra orçamentária). Detalhe pelo
+      elemento de despesa na Declaração de Contas Anuais (DCA).</p>
+    <div class="grid2">
+      <div class="panel"><h3>Inversões financeiras por finalidade</h3>
+        <p class="psub">Empilhado · R$ bilhões · base liquidada · DCA Anexo I-D · 2018–2025</p>
+        <div class="chart" id="c-inv"></div>
+        <div class="legend" id="l-inv"></div>
+      </div>
+      <div class="panel"><h3>O que há por trás</h3>
+        <p class="psub">Composição dos R$ 0,85 bi de 2025</p>
+        <div id="inv-breakdown"></div>
+        <p class="note" style="margin-top:14px">Praticamente toda a inversão financeira do Piauí é
+          <b>aumento de capital de empresas estatais</b> (R$ 0,84 bi em 2025) — aportes do Tesouro para
+          capitalizar companhias do próprio Estado (saneamento, fomento e outras dependentes). É uma linha
+          <b>pequena e concentrada</b>, sem os componentes de PPP e transferência entre órgãos que aparecem em
+          estados com grandes programas de concessão. Para o Piauí, portanto, a discussão de "investimento
+          ampliado" quase se confunde com o <b>investimento direto</b> — tratado na seção seguinte.</p>
+      </div>
+    </div>
+    <p class="note">Fonte: detalhamento por elemento de despesa na <b>DCA-Anexo I-D</b> (SICONFI), grupo 4.5
+      (inversões financeiras), com destaque para o elemento 4.5.90.65 — constituição ou aumento de capital de
+      empresas. Base liquidada.</p>
+  </section>
+
+  <!-- NEW Investimento ampliado -->
+  <section>
+    <div class="sec-head"><span class="sec-num"></span><h2>Investimento direto × investimento ampliado</h2></div>
+    <p class="sec-desc">Como no Piauí as inversões são pequenas e não há PPP, o <b>investimento ampliado</b>
+      (direto + aumento de capital de empresas) praticamente coincide com o <b>investimento direto</b>. O ponto
+      desta seção é dimensionar o salto e mostrá-lo por <b>médias de gestão</b> (evitando distorção de anos
+      isolados). Valores reais, base 2025.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Composição do investimento ampliado</h3>
+        <p class="psub">Empilhado · R$ bilhões reais (base 2025) · 2018–2025</p>
+        <div class="chart" id="c-ampl"></div>
+        <div class="legend" id="l-ampl"></div>
+      </div>
+      <div class="panel"><h3>Média por gestão — o investimento quase dobrou</h3>
+        <p class="psub">Média anual real · R$ bilhões (base 2025)</p>
+        <div id="ampl-avg"></div>
+        <p class="note" style="margin-top:14px">Pela <b>média anual real</b>, o investimento direto da gestão
+          Fonteles (R$ 2,8 bi) é <b>+92% maior</b> que o da gestão anterior (R$ 1,5 bi), e o ampliado é
+          <b>+112% maior</b>. Diferentemente de estados que trocaram obra por concessão, aqui o salto é de
+          <b>investimento direto mesmo</b> — obra e equipamento no orçamento. A contrapartida é o financiamento:
+          o crescimento se apoia em operações de crédito (próxima seção).</p>
+      </div>
+    </div>
+    <p class="note"><b>Ressalvas:</b> (1) o investimento do Piauí é predominantemente <b>direto e real</b> (obra),
+      não capitalização "disfarçada"; (2) ele é <b>financiado por dívida</b> — sustentável enquanto os projetos
+      gerarem retorno econômico/social e o espaço de crédito não se esgotar; (3) a medida economicamente mais
+      rigorosa seria a FBCF do Estado somada às estatais, fora do alcance do SICONFI. O Piauí é apontado pela STN
+      como <b>o estado que mais investe em proporção da receita</b> — uma marca real, mas que precisa ser lida
+      junto ao endividamento que a viabiliza.</p>
+
+    <div class="panel" style="margin-top:18px">
+      <h3>O que se diz sobre o investimento (e o endividamento) no Piauí</h3>
+      <p class="psub">Aqui o debate não é sobre o tamanho do investimento — que é reconhecidamente alto — e sim
+        sobre o seu <b>financiamento</b>: vale a pena antecipar obra contraindo dívida?</p>
+      <div class="concept-row">
+        <div class="concept pub">
+          <div class="ct">Investimento realizado</div>
+          <div class="cv">R$ 2,9 bi (2024)</div>
+          <div class="cd">Investimento público direto executado — <b>~17% da RCL, o maior do país</b> em proporção
+            da receita, segundo a STN. É uma marca real e verificável.</div>
         </div>
-        <div class="fonte">Fonte: Siconfi/Tesouro — RGF Anexos 02, 03 e 04 (% sobre a RCL ajustada)</div>
+        <div class="concept-neq">→</div>
+        <div class="concept priv">
+          <div class="ct">Como é financiado</div>
+          <div class="cv">Op. crédito ~15% da RCL</div>
+          <div class="cd">Boa parte vem de <b>operações de crédito</b> (BB, BID, AFD), já perto do teto anual de
+            16% da RCL. É o ponto que divide as opiniões.</div>
+        </div>
       </div>
-      <div class="card">
-        <div class="card-title">Leitura — estoque × fluxo</div>
-        <ul class="dl" id="endiv-diag"></ul>
+      <div class="debate">
+        <div class="pos gov">
+          <div class="pos-h"><span class="dot"></span>O governo defende</div>
+          <ul>
+            <li><b>"Maior ciclo de investimentos da história" do Piauí</b>, financiado por crédito para antecipar
+              obras em infraestrutura, mobilidade, saúde, segurança e transformação digital.</li>
+            <li><b>"Temos capacidade de endividamento":</b> o estoque ainda é baixo (o gestor cita &lt;17% do PIB), o
+              Piauí é um dos <b>2 únicos estados sem dívida com o Tesouro Nacional</b>, e as operações respeitam os
+              limites legais.</li>
+            <li><b>Liderança nacional:</b> a SEPLAN aponta o Piauí como <b>o estado que mais realiza investimento
+              público</b> do país (R$ 2,9 bi em 2024) e afirma cumprir as metas fiscais.</li>
+          </ul>
+        </div>
+        <div class="pos crit">
+          <div class="pos-h"><span class="dot"></span>Os críticos apontam</div>
+          <ul>
+            <li><b>Empréstimos bilionários seguidos:</b> pedidos à Assembleia somam bilhões (R$ 4,98 bi no BB, US$
+              600 mi no BID, € 39 mi na AFD) — oposição fala em <b>"comprometer as futuras administrações"</b>.</li>
+            <li><b>Espaço de crédito quase esgotado:</b> as operações de crédito já estão em <b>15,4% da RCL</b>,
+              coladas no teto de 16% — pouca margem para novas contratações.</li>
+            <li><b>Déficits primários e serviço da dívida em alta:</b> resultado primário negativo em vários anos e
+              juros crescendo rápido levantam dúvidas sobre a sustentabilidade se os projetos não gerarem retorno.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="note">Fontes — governo/oficial:
+        <a class="src" href="https://www.pi.gov.br/operacoes-de-credito-reforcam-o-maior-ciclo-de-investimentos-da-historia-do-piaui-afirma-rafael-fonteles/">Governo do Piauí (operações de crédito)</a> ·
+        <a class="src" href="https://www.seplan.pi.gov.br/piaui-e-o-estado-que-mais-investiu-no-brasil-em-2024/">SEPLAN (líder em investimento)</a> ·
+        <a class="src" href="https://cidadesemfoco.com/rafael-fonteles-rebate-criticas-sobre-novos-emprestimos-bilionarios-temos-capacidade-de-endividamento/">"Temos capacidade de endividamento"</a>.
+        Críticas:
+        <a class="src" href="https://www.gp1.com.br/piaui/noticia/2025/5/11/secretario-da-fazenda-defende-pedidos-de-emprestimos-de-rafael-fonteles-593961.html">GP1 (empréstimos)</a> ·
+        <a class="src" href="https://www.portalaz.com.br/noticia/politica/93814/rafael-fonteles-defende-equilibrio-fiscal-e-aponta-prioridades-para-o-piaui/">Portal AZ</a>.
+        Dado de investimento e op. crédito: STN/SICONFI. Leituras mais duras vêm de blogs de oposição locais.</p>
+    </div>
+  </section>
+
+  <!-- 4 Dívida -->
+  <section>
+    <div class="sec-head"><span class="sec-num"></span><h2>Endividamento consolidado</h2></div>
+    <p class="sec-desc">Estoque da dívida consolidada bruta (DC) e líquida (DCL) e sua relação com a Receita
+      Corrente Líquida (RCL). O limite da Resolução nº 40/2001 do Senado fixa a DCL em <b>200% da RCL</b> para
+      Estados. O Piauí parte de um patamar baixo (41% da RCL em 2017), mas a dívida <b>vem subindo rápido</b> —
+      chegou a 71% em 2025, ainda com folga frente ao teto, porém em trajetória de alta acentuada.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Dívida consolidada bruta e líquida</h3>
+        <p class="psub">Linhas · R$ bilhões · saldo ao fim do período · 2017–2026</p>
+        <div class="chart" id="c-div"></div>
+        <div class="legend" id="l-div"></div>
+      </div>
+      <div class="panel"><h3>DC e DCL como % da RCL — trajetória de alta</h3>
+        <p class="psub">Linhas · % da RCL ajustada · 2017–2026 · teto do Senado (200%) fora da escala</p>
+        <div class="chart" id="c-divpct"></div>
+        <div class="legend" id="l-divpct"></div>
       </div>
     </div>
   </section>
 
-  <section class="section" id="art167a">
-    <div class="section-title">Regra do art. 167-A — o gatilho do ajuste fiscal</div>
-    <div class="two-col">
-      <div class="card">
-        <div class="card-title">Despesa corrente ÷ Receita corrente — <span id="a167-periodo"></span></div>
-        <div id="a167-gauge"></div>
-        <div id="a167-kpis" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;"></div>
-        <div class="fonte" id="a167-fonte">Fonte: Siconfi/Tesouro — RREO Anexo 01</div>
+  <!-- NEW Decomposição dívida/RCL -->
+  <section>
+    <div class="sec-head"><span class="sec-num"></span><h2>O que explicou a alta da dívida/RCL?</h2></div>
+    <p class="sec-desc">A razão DCL/RCL subiu de 41% (2017) para 71% (2025), e a decomposição mostra que o motor foi
+      o <b>numerador (a própria dívida)</b>. Partindo de 41% em 2017, se apenas a RCL tivesse variado (dívida
+      congelada) a razão até <b>cairia para 18%</b>; se apenas a dívida tivesse variado (RCL congelada) ela
+      <b>saltaria para 167%</b>. É o retrato de um Estado que <b>tomou crédito para investir</b> mais rápido do que
+      a receita cresceu.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Decomposição contrafactual · 2017 → 2025</h3>
+        <p class="psub">DCL/RCL (%) sob cenários que isolam numerador e denominador</p>
+        <div class="limbars" id="decomp-viz"></div>
       </div>
-      <div class="card">
-        <div class="card-title">O que esse gatilho aciona</div>
-        <ul class="dl" id="a167-diag"></ul>
-        <div id="a167-box" style="margin-top:12px;padding:12px;border-radius:var(--radius-input);font-size:12.5px;line-height:1.6;color:var(--text);"></div>
+      <div class="panel"><h3>Dívida e RCL: nominal × real</h3>
+        <p class="psub">Variação acumulada · deflator IPCA · base preços de 2025</p>
+        <div id="decomp-stats"></div>
+        <p class="note" style="margin-top:14px"><b>De onde vem essa dívida.</b> O Piauí é um dos <b>dois únicos
+          estados sem dívida com o Tesouro Nacional</b> (o outro é Tocantins). Sua dívida é <b>contratual com
+          bancos e organismos multilaterais</b> — Banco do Brasil, BID, AFD, BNDES —, contraída para financiar
+          investimento. Por isso <b>não se aplica</b> aqui a lógica de SP (reindexação a IPCA+4% da LC 148/2014
+          sobre a dívida refinanciada da União). A dívida real do Piauí <b>mais que dobrou</b> de 2017 a 2025
+          (+170% real), enquanto a RCL cresceu +55% real — daí a razão subir. O contraponto do governo é que o
+          estoque partiu de patamar baixo e ainda está longe do teto; o alerta é o ritmo e o fato de as
+          <b>operações de crédito já estarem coladas no limite anual de 16% da RCL</b>.</p>
       </div>
     </div>
   </section>
 
-  <section class="section" id="pessoal">
-    <div class="section-title">Despesa com Pessoal / LRF</div>
-    <div class="card">
-      <div class="card-title">Poder Executivo — % da RCL</div>
-      <table id="pessoal-table"></table>
-      <div class="fonte" id="fonte-pessoal">Fonte: Siconfi/Tesouro</div>
+  <!-- 5 Pessoal -->
+  <section>
+    <div class="sec-head"><span class="sec-num"></span><h2>Despesa com pessoal e limites da LRF</h2></div>
+    <p class="sec-desc">Despesa total com pessoal (DTP) do Poder Executivo em % da RCL ajustada, confrontada com
+      os limites da Lei de Responsabilidade Fiscal para o Executivo estadual: <b>alerta 44,1%</b>,
+      <b>prudencial 46,55%</b> e <b>máximo 49%</b>. Aqui está uma das melhoras mais nítidas do Piauí: o Estado saiu
+      de <b>~48% da RCL (2017–2019, acima do limite prudencial)</b> para <b>~38% em 2025</b> — de zona de risco
+      para folga confortável.</p>
+    <div class="panel"><h3>DTP / RCL do Executivo vs. limites legais</h3>
+      <p class="psub">Linha · % da RCL ajustada · últimos 12 meses · 2017–2026</p>
+      <div class="chart" id="c-pess"></div>
+      <div class="legend" id="l-pess"></div>
     </div>
   </section>
 
-  <section class="section" id="agenda">
-    <div class="section-title">Leitura do quadro fiscal</div>
-    <div class="card">
-      <p style="font-size:14px;line-height:1.7;color:var(--text);">
-        O Piauí combina um quadro fiscal relativamente sólido — CAPAG <strong>B+</strong>, despesa
-        com pessoal com folga confortável frente ao limite da LRF e endividamento consolidado bem
-        abaixo do teto do Senado — com a <strong>maior taxa de investimento sobre a RCL do país</strong>.
-        Os pontos de atenção são o uso do espaço anual de <strong>operações de crédito</strong> para
-        sustentar esse ritmo de investimento e a <strong>recomposição do caixa</strong>, que recuou
-        nos últimos anos. Manter a relação despesa/receita corrente abaixo do teto de 95% do art. 167-A
-        é o que preserva o espaço fiscal para seguir investindo.
-      </p>
+  <!-- 6 Limites endividamento -->
+  <section>
+    <div class="sec-head"><span class="sec-num"></span><h2>Limites de endividamento — posição atual</h2></div>
+    <p class="sec-desc">Posição no exercício mais recente frente aos tetos das Resoluções do Senado Federal:
+      dívida consolidada líquida (200% da RCL), operações de crédito (16% da RCL/ano) e garantias
+      concedidas (22% da RCL). A marca vermelha indica o limite.</p>
+    <div class="grid2">
+      <div class="panel"><h3 id="lim-title">Indicadores vs. limites</h3>
+        <p class="psub" id="lim-sub"></p>
+        <div class="limbars" id="limbars"></div>
+      </div>
+      <div class="panel"><h3>Trajetória dos indicadores de endividamento</h3>
+        <p class="psub">Operações de crédito e garantias como % da RCL · 2017–2026</p>
+        <div class="chart" id="c-limtraj"></div>
+        <div class="legend" id="l-limtraj"></div>
+      </div>
     </div>
   </section>
-</main>
 
-<footer>Panorama Fiscal do Piauí · Fontes: Siconfi/STN · Tesouro Nacional (CAPAG) · IBGE · RREO/RGF · <span id="foot-ref2"></span></footer>
+  <!-- 7 Caixa + eficiencia -->
+  <section>
+    <div class="sec-head"><span class="sec-num"></span><h2>Disponibilidade de caixa e rigidez da despesa</h2></div>
+    <p class="sec-desc">Disponibilidade de caixa bruta e líquida (após obrigações financeiras, antes da inscrição
+      em restos a pagar não processados), do RGF Anexo 05; e o grau de rigidez medido pela despesa corrente como
+      proporção da receita corrente.</p>
+    <div class="grid2">
+      <div class="panel"><h3>Disponibilidade de caixa bruta e líquida</h3>
+        <p class="psub">Linhas · R$ bilhões · consolidado do ente · 2017–2025</p>
+        <div class="chart" id="c-caixa"></div>
+        <div class="legend" id="l-caixa"></div>
+      </div>
+      <div class="panel"><h3>Despesa corrente / receita corrente</h3>
+        <p class="psub">Linha · % · quanto menor, maior a poupança corrente · 2017–2026</p>
+        <div class="chart" id="c-efic"></div>
+        <div class="legend" id="l-efic"></div>
+      </div>
+    </div>
+  </section>
 
+  <!-- 8 CAPAG -->
+  <section>
+    <div class="sec-head"><span class="sec-num"></span><h2>Capacidade de Pagamento (CAPAG)</h2></div>
+    <p class="sec-desc">A nota CAPAG da STN resume a saúde fiscal em três indicadores — endividamento (Ind. 1),
+      poupança corrente (Ind. 2) e liquidez (Ind. 3) — e uma classificação consolidada de A a D, que baliza a
+      concessão de garantias da União a novas operações de crédito. O Piauí <b>melhorou</b> de <b>C (2018/2020)
+      para B+ (2024–2025)</b>, com o endividamento (Ind. 1) como ponto historicamente forte — dívida baixa.</p>
+    <div class="panel" style="margin-bottom:18px">
+      <h3>Classificação consolidada por ano</h3>
+      <p class="psub">Boletins CAPAG/STN · 2018–2025 · nota B ou melhor permite aval da União mediante contragarantias</p>
+      <div class="capag-timeline" id="capag-tl"></div>
+    </div>
+    <div class="grid2">
+      <div class="panel"><h3>Indicadores 1 e 2 — endividamento e poupança corrente</h3>
+        <p class="psub">Ind.1 = DC/RCL (%, esq. conceito) · Ind.2 = desp. corrente / rec. corrente ajustada (%)</p>
+        <div class="chart" id="c-cap12"></div>
+        <div class="legend" id="l-cap12"></div>
+      </div>
+      <div class="panel"><h3>Notas por indicador</h3>
+        <p class="psub">A (verde) melhor · C (laranja) pior · nota consolidada em destaque</p>
+        <div class="chart" id="c-capnotas" style="overflow-x:auto"></div>
+        <p class="note" style="margin-top:10px">A metodologia do Indicador 3 (liquidez) foi alterada a partir de
+          2024, o que explica a quebra de nível na série — os valores de 2024–2025 não são diretamente
+          comparáveis aos anteriores.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 Tabela -->
+  <section>
+    <div class="sec-head"><span class="sec-num"></span><h2>Série histórica completa</h2></div>
+    <p class="sec-desc">Todas as variáveis solicitadas, por exercício. Valores em R$ milhões, salvo indicadores em %.
+      Fonte: SICONFI/STN. Colunas de 2026 refletem dados parciais no ano (fluxos até junho; estoques e razões de 12
+      meses até o 1º quadrimestre).</p>
+    <div class="tablewrap"><table id="tbl"></table></div>
+  </section>
+
+  <!-- NEW Leitura crítica Tarcísio -->
+  <section>
+    <div class="sec-head"><span class="sec-num"></span><h2>Leitura crítica da gestão fiscal (2023–2025)</h2></div>
+    <p class="sec-desc">Combinação dos achados dos próprios dados do SICONFI (à esquerda, ícones ◆) com as
+      principais posições em torno do manejo fiscal do governo Rafael Fonteles — a defesa oficial e as críticas da
+      oposição (ícones !). As posições de terceiros são reproduzidas com as fontes indicadas.</p>
+    <div class="takeaways" id="crit"></div>
+    <p class="note">Fontes:
+      <a class="src" href="https://www.pi.gov.br/operacoes-de-credito-reforcam-o-maior-ciclo-de-investimentos-da-historia-do-piaui-afirma-rafael-fonteles/">Governo do Piauí (operações de crédito)</a> ·
+      <a class="src" href="https://www.seplan.pi.gov.br/piaui-e-o-estado-que-mais-investiu-no-brasil-em-2024/">SEPLAN (líder em investimento)</a> ·
+      <a class="src" href="https://cidadesemfoco.com/rafael-fonteles-rebate-criticas-sobre-novos-emprestimos-bilionarios-temos-capacidade-de-endividamento/">"Temos capacidade de endividamento"</a> ·
+      <a class="src" href="https://www.gp1.com.br/piaui/noticia/2025/5/11/secretario-da-fazenda-defende-pedidos-de-emprestimos-de-rafael-fonteles-593961.html">GP1 (defesa dos empréstimos)</a> ·
+      <a class="src" href="https://www.portalaz.com.br/noticia/politica/93814/rafael-fonteles-defende-equilibrio-fiscal-e-aponta-prioridades-para-o-piaui/">Portal AZ (equilíbrio fiscal)</a>.</p>
+  </section>
+
+  <!-- 10 Takeaways -->
+  <section>
+    <div class="sec-head"><span class="sec-num"></span><h2>Síntese — principais mensagens</h2></div>
+    <div class="takeaways" id="takeaways"></div>
+  </section>
+
+  <div class="foot">
+    <b>Notas metodológicas.</b> Receitas em base realizada (coluna "Até o Bimestre"); despesas em base liquidada
+    (coluna "Despesas Liquidadas Até o Bimestre"). RCL e DTP em 12 meses. Dívida e disponibilidade de caixa são
+    saldos ao fim do período de referência. O resultado primário é o valor oficial "acima da linha" do RREO Anexo 06.
+    Os limites de pessoal (44,1% / 46,55% / 49%) e de endividamento (200% / 16% / 22% da RCL) decorrem da LRF e das
+    Resoluções nº 40 e 43/2001 do Senado Federal. A CAPAG provém dos boletins anuais da STN (pasta <i>capag</i>);
+    as notas por indicador de 2018 foram inferidas pelos limites da metodologia. Dados coletados via
+    <a class="src" href="https://apidatalake.tesouro.gov.br/docs/siconfi/">API SICONFI</a> em ago/2026.
+  </div>
+</div>
+
+<script id="ampl" type="application/json">{"base": 2025, "series": [{"ano": 2018, "invdir": 1137092284.6918159, "capital": 14882466.882893305, "ppp": 0.0}, {"ano": 2019, "invdir": 782848286.6871884, "capital": 151790602.27624938, "ppp": 0.0}, {"ano": 2020, "invdir": 1003793537.3826133, "capital": 70534495.95410897, "ppp": 0.0}, {"ano": 2021, "invdir": 1490112410.61457, "capital": 178546446.32218826, "ppp": 0.0}, {"ano": 2022, "invdir": 2634346734.571836, "capital": 153962309.15213433, "ppp": 0.0}, {"ano": 2023, "invdir": 2212782853.4657116, "capital": 370706284.18636733, "ppp": 0.0}, {"ano": 2024, "invdir": 3087683126.610913, "capital": 567260435.8364025, "ppp": 0.0}, {"ano": 2025, "invdir": 3192024671.69, "capital": 838056848.59, "ppp": 0.0}], "avgs": {"gestao_ant": {"label": "Gestão anterior (2019–2022)", "invdir": 1477775242.3140519, "ampl": 1616483705.740222}, "tarcisio": {"label": "Gestão Fonteles (2023–2025)", "invdir": 2830830217.2555413, "ampl": 3422838073.459798}}}</script>
+<script id="inv" type="application/json">[
+ {
+  "ano": 2018,
+  "total": 10282888.34,
+  "capital": 10245326.24,
+  "ppp": 0,
+  "intra": 0,
+  "titulos": 0,
+  "imoveis": 0,
+  "outros": 37562.09999999963
+ },
+ {
+  "ano": 2019,
+  "total": 108953605.68,
+  "capital": 108395900.62,
+  "ppp": 0,
+  "intra": 0,
+  "titulos": 0,
+  "imoveis": 0,
+  "outros": 557705.0600000024
+ },
+ {
+  "ano": 2020,
+  "total": 52155689.89,
+  "capital": 51987389.89,
+  "ppp": 0,
+  "intra": 0,
+  "titulos": 0,
+  "imoveis": 0,
+  "outros": 168300.0
+ },
+ {
+  "ano": 2021,
+  "total": 145583256.67,
+  "capital": 142522169.38,
+  "ppp": 0,
+  "intra": 0,
+  "titulos": 0,
+  "imoveis": 0,
+  "outros": 3061087.2899999917
+ },
+ {
+  "ano": 2022,
+  "total": 148144207.81,
+  "capital": 134303108.02,
+  "ppp": 0,
+  "intra": 0,
+  "titulos": 0,
+  "imoveis": 0,
+  "outros": 13841099.789999992
+ },
+ {
+  "ano": 2023,
+  "total": 344259858.22,
+  "capital": 338225552.94,
+  "ppp": 0,
+  "intra": 0,
+  "titulos": 0,
+  "imoveis": 0,
+  "outros": 6034305.280000031
+ },
+ {
+  "ano": 2024,
+  "total": 551131227.48,
+  "capital": 540161840.92,
+  "ppp": 0,
+  "intra": 0,
+  "titulos": 0,
+  "imoveis": 0,
+  "outros": 10969386.560000062
+ },
+ {
+  "ano": 2025,
+  "total": 845681506.66,
+  "capital": 838056848.59,
+  "ppp": 0,
+  "intra": 0,
+  "titulos": 0,
+  "imoveis": 0,
+  "outros": 7624658.069999933
+ }
+]</script>
+<script id="analysis" type="application/json">{"base": 2025, "ipca_full": 50.584381467603976, "ipca_tarc": 14.637934610721537, "labels": {"receita_corrente": "Receita corrente", "receita_impostos_taxas": "Impostos e taxas", "rcl": "RCL", "desp_corrente_total": "Despesa corrente", "desp_corr_pessoal": "Pessoal", "desp_corr_juros": "Juros da dívida", "desp_corr_outras": "Outras desp. correntes", "desp_capital_total": "Despesa de capital", "desp_cap_investimentos": "Investimentos", "desp_cap_inversoes": "Inversões financeiras", "desp_cap_amortizacao": "Amortização da dívida"}, "comps": ["receita_corrente", "receita_impostos_taxas", "rcl", "desp_corrente_total", "desp_corr_pessoal", "desp_corr_juros", "desp_corr_outras", "desp_capital_total", "desp_cap_investimentos", "desp_cap_inversoes", "desp_cap_amortizacao"], "full": {"receita_corrente": {"real_ini": 12595192220.143942, "real_fim": 19568651527.29, "var_total_real": 55.36604114697952, "cagr_real": 5.662166800329116}, "receita_impostos_taxas": {"real_ini": 4662828490.822039, "real_fim": 7129364137.52, "var_total_real": 52.897841976236215, "cagr_real": 5.4508705645024635}, "rcl": {"real_ini": 12055334754.1946, "real_fim": 18732289115.6, "var_total_real": 55.3858892975343, "cagr_real": 5.66385401055689}, "desp_corrente_total": {"real_ini": 11611716156.093348, "real_fim": 17822919438.6, "var_total_real": 53.49082942616772, "cagr_real": 5.501905619904268}, "desp_corr_pessoal": {"real_ini": 7611167906.177607, "real_fim": 9519318145.06, "var_total_real": 25.07040000173484, "cagr_real": 2.835796777456956}, "desp_corr_juros": {"real_ini": 239269749.92629647, "real_fim": 1392575852.35, "var_total_real": 482.0108278539023, "cagr_real": 24.628217357086115}, "desp_corr_outras": {"real_ini": 3761278499.9894443, "real_fim": 6911025441.19, "var_total_real": 83.74139115753844, "cagr_real": 7.901100719896048}, "desp_capital_total": {"real_ini": 1540575549.4813366, "real_fim": 5045153481.57, "var_total_real": 227.484976849629, "cagr_real": 15.984224418481263}, "desp_cap_investimentos": {"real_ini": 1010463591.2441287, "real_fim": 3192024671.69, "var_total_real": 215.89704956710358, "cagr_real": 15.463095420902718}, "desp_cap_inversoes": {"real_ini": 131763146.59422977, "real_fim": 845681506.66, "var_total_real": 541.8194529493987, "cagr_real": 26.16143190648552}, "desp_cap_amortizacao": {"real_ini": 398348811.6429782, "real_fim": 1007447303.22, "var_total_real": 152.90581364227313, "cagr_real": 12.297438877258205}}, "tarcisio": {"receita_corrente": {"real_ini": 16288932785.993925, "real_fim": 19568651527.29, "var_total_real": 20.134644696404848, "cagr_real": 6.305586879226421}, "receita_impostos_taxas": {"real_ini": 5649158976.909758, "real_fim": 7129364137.52, "var_total_real": 26.202221722921927, "cagr_real": 8.065980978833775}, "rcl": {"real_ini": 15496125602.215498, "real_fim": 18732289115.6, "var_total_real": 20.883694392111927, "cagr_real": 6.526070716272381}, "desp_corrente_total": {"real_ini": 14195888888.57351, "real_fim": 17822919438.6, "var_total_real": 25.549865728703637, "cagr_real": 7.879456764431825}, "desp_corr_pessoal": {"real_ini": 8025407410.126413, "real_fim": 9519318145.06, "var_total_real": 18.61476506536699, "cagr_real": 5.855375647502115}, "desp_corr_juros": {"real_ini": 365425878.4282231, "real_fim": 1392575852.35, "var_total_real": 281.08298688088934, "cagr_real": 56.197179287972766}, "desp_corr_outras": {"real_ini": 5805055600.018873, "real_fim": 6911025441.19, "var_total_real": 19.051838903447038, "cagr_real": 5.985235543999523}, "desp_capital_total": {"real_ini": 3233783202.643251, "real_fim": 5045153481.57, "var_total_real": 56.013967709590396, "cagr_real": 15.981261268969217}, "desp_cap_investimentos": {"real_ini": 2634346734.571836, "real_fim": 3192024671.69, "var_total_real": 21.169496399220368, "cagr_real": 6.6099568646479145}, "desp_cap_inversoes": {"real_ini": 169829460.07879922, "real_fim": 845681506.66, "var_total_real": 397.9592505726698, "cagr_real": 70.76463527619087}, "desp_cap_amortizacao": {"real_ini": 429607007.9926159, "real_fim": 1007447303.22, "var_total_real": 134.50439226478267, "cagr_real": 32.856761059537654}}, "real_series": {"receita_corrente": {"2017": 12595192220.143942, "2018": 13173667439.773531, "2019": 13918782226.410007, "2020": 16716028585.797092, "2021": 15125194297.468548, "2022": 16288932785.993925, "2023": 17640163029.439724, "2024": 18883063817.065685, "2025": 19568651527.29, "2026": 10913342639.740343}, "receita_impostos_taxas": {"2017": 4662828490.822039, "2018": 5319795253.168456, "2019": 5332884135.963017, "2020": 5267141239.331727, "2021": 5800945538.520827, "2022": 5649158976.909758, "2023": 6170040238.57955, "2024": 6771675461.388977, "2025": 7129364137.52, "2026": 3700441391.933671}, "rcl": {"2017": 12055334754.1946, "2018": 12541117075.028002, "2019": 13262394960.83443, "2020": 15968731416.288582, "2021": 14350685758.926767, "2022": 15496125602.215498, "2023": 16857892892.25836, "2024": 18043098066.527866, "2025": 18732289115.6, "2026": 19686715999.00164}, "desp_corrente_total": {"2017": 11611716156.093348, "2018": 12229615150.943323, "2019": 14314418599.790457, "2020": 13034087305.354681, "2021": 12823088085.037846, "2022": 14195888888.57351, "2023": 15223484509.35099, "2024": 16695299716.196844, "2025": 17822919438.6, "2026": 9152821614.934925}, "desp_corr_pessoal": {"2017": 7611167906.177607, "2018": 7769951597.574288, "2019": 9403319722.34267, "2020": 8241607024.390167, "2021": 7565077994.037049, "2022": 8025407410.126413, "2023": 8811049890.048138, "2024": 9356233459.132366, "2025": 9519318145.06, "2026": 4832321566.635368}, "desp_corr_juros": {"2017": 239269749.92629647, "2018": 207819529.32285318, "2019": 570226100.3324043, "2020": 222279666.86659113, "2021": 270225206.8653554, "2022": 365425878.4282231, "2023": 628883571.9330257, "2024": 983612869.915777, "2025": 1392575852.35, "2026": 748265137.2735405}, "desp_corr_outras": {"2017": 3761278499.9894443, "2018": 4251844024.0461807, "2019": 4340872777.115379, "2020": 4570200614.097922, "2021": 4987784884.135443, "2022": 5805055600.018873, "2023": 5783551047.369826, "2024": 6355453387.148703, "2025": 6911025441.19, "2026": 3572234911.026016}, "desp_capital_total": {"2017": 1540575549.4813366, "2018": 1519391476.7403717, "2019": 1649963587.5836234, "2020": 1610013265.0171921, "2021": 2299919034.805423, "2022": 3233783202.643251, "2023": 3443525791.617637, "2024": 4528411444.018037, "2025": 5045153481.57, "2026": 2628682893.160748}, "desp_cap_investimentos": {"2017": 1010463591.2441287, "2018": 1137092284.6918159, "2019": 782848286.6871884, "2020": 1003793537.3826133, "2021": 1490112410.61457, "2022": 2634346734.571836, "2023": 2212782853.4657116, "2024": 3087683126.610913, "2025": 3192024671.69, "2026": 1962418156.8729858}, "desp_cap_inversoes": {"2017": 131763146.59422977, "2018": 14937029.977928717, "2019": 152571576.3395277, "2020": 70762838.93678601, "2021": 182381262.05569205, "2022": 169829460.07879922, "2023": 377320080.41953313, "2024": 578780129.6198165, "2025": 845681506.66, "2026": 270800466.54762965}, "desp_cap_amortizacao": {"2017": 398348811.6429782, "2018": 367362162.0706271, "2019": 714543724.5569072, "2020": 535456888.6977929, "2021": 627425362.1351608, "2022": 429607007.9926159, "2023": 853422857.7323927, "2024": 861948187.7873074, "2025": 1007447303.22, "2026": 395464269.74013287}}, "decomp": {"Período completo 2017→2025": {"r0": 41.072588577698674, "r1": 71.27023357637505, "dcl_nom_g": 306.0201752389686, "rcl_nom_g": 133.9868802866279, "dcl_real_g": 169.635590994454, "rcl_real_g": 55.3858892975343, "ratio_so_rcl": 17.553372448654308, "ratio_so_dcl": 166.76299611835276}, "Salto 2020→2021": {"r0": 37.10464565268519, "r1": 46.87281882610857, "dcl_nom_g": 22.950355516023315, "rcl_nom_g": -2.6721778517697525, "dcl_real_g": 11.71104586928231, "rcl_real_g": -10.1325873369713, "ratio_so_rcl": 38.12336989948755, "ratio_so_dcl": 45.620293742937136}, "Gestão Tarcísio 2022→2025": {"r0": 50.98150336137124, "r1": 71.27023357637505, "dcl_nom_g": 93.72765492037938, "rcl_nom_g": 38.57857053225375, "dcl_real_g": 69.41245736699014, "rcl_real_g": 20.883694392111927, "ratio_so_rcl": 36.788879525572426, "ratio_so_dcl": 98.76527090513889}}}</script>
+<div class="tt" id="tt"></div>
+
+<script id="data" type="application/json">{"fiscal": [{"ano": 2017, "receita_corrente": 8364208888.99, "receita_impostos_taxas": 3096488789.46, "receita_impostos": 2828894372.88, "desp_corrente_total": 7711102601.03, "desp_corr_pessoal": 5054420539.5, "desp_corr_juros": 158894134.7, "desp_corr_outras": 2497787926.83, "desp_capital_total": 1023064632.91, "desp_cap_investimentos": 671028151.39, "desp_cap_inversoes": 87501203.85, "desp_cap_amortizacao": 264535277.67, "resultado_corrente": 653106287.96, "desp_corr_sobre_rec_corr": 92.19165498341752, "rcl": 8005700615.63, "receita_primaria": 9169618738.27, "despesa_primaria": 9055194027.06, "resultado_primario": 114424711.21, "pessoal_dtp": 3818728199.13, "pessoal_rcl_ajust": 7999757939.63, "pessoal_pct_rcl": 47.74, "pessoal_lim_max": 49.0, "pessoal_lim_prud": 46.55, "pessoal_lim_alerta": 44.1, "dc_bruta": 4778471817.68, "dcl": 3288148476.62, "divida_rcl_aj": 8005700615.63, "dc_pct_rcl": 59.69, "dcl_pct_rcl": 41.07, "divida_limite": 16011401231.26, "caixa_bruta_a2": 1734984597.33, "garantias_total": null, "garantias_pct_rcl": null, "garantias_limite": 1761254135.44, "opcredito_total": 490536363.77, "opcredito_apurado": 490536363.77, "opcredito_pct_rcl": 6.13, "opcredito_limite": 16.0, "caixa_bruta": 1508455712.1, "caixa_liquida": 1264502502.06}, {"ano": 2018, "receita_corrente": 9068961601.58, "receita_impostos_taxas": 3662231424.91, "receita_impostos": 3366639025.48, "desp_corrente_total": 8419061033.16, "desp_corr_pessoal": 5348957912.19, "desp_corr_juros": 143066260.03, "desp_corr_outras": 2927036860.94, "desp_capital_total": 1045973190.33, "desp_cap_investimentos": 782792363.21, "desp_cap_inversoes": 10282888.34, "desp_cap_amortizacao": 252897938.78, "resultado_corrente": 649900568.4200001, "desp_corr_sobre_rec_corr": 92.83379291950278, "rcl": 8633503898.16, "receita_primaria": 9103127977.54, "despesa_primaria": 9932337820.98, "resultado_primario": -139492390.63, "pessoal_dtp": 4187088654.05, "pessoal_rcl_ajust": 8629844004.16, "pessoal_pct_rcl": 48.52, "pessoal_lim_max": 49.0, "pessoal_lim_prud": 46.55, "pessoal_lim_alerta": 44.1, "dc_bruta": 5838948374.25, "dcl": 4356652695.42, "divida_rcl_aj": 8633503898.16, "dc_pct_rcl": 67.63, "dcl_pct_rcl": 50.46, "divida_limite": 17267007796.32, "caixa_bruta_a2": 2531533675.31, "garantias_total": null, "garantias_pct_rcl": null, "garantias_limite": 1899370857.6, "opcredito_total": 457170125.22, "opcredito_apurado": 438210475.67, "opcredito_pct_rcl": 5.08, "opcredito_limite": 16.0, "caixa_bruta": 2277078940.17, "caixa_liquida": 1198257267.74}, {"ano": 2019, "receita_corrente": 9939607013.48, "receita_impostos_taxas": 3808290962.36, "receita_impostos": 3481360892.14, "desp_corrente_total": 10222136764.12, "desp_corr_pessoal": 6715048855.7, "desp_corr_juros": 407206841.37, "desp_corr_outras": 3099881067.05, "desp_capital_total": 1178263254.67, "desp_cap_investimentos": 559043470.49, "desp_cap_inversoes": 108953605.68, "desp_cap_amortizacao": 510266178.5, "resultado_corrente": -282529750.6400013, "desp_corr_sobre_rec_corr": 102.84246399537565, "rcl": 9470871217.32, "receita_primaria": 9964255718.8, "despesa_primaria": 11368696212.73, "resultado_primario": -993644063.94, "pessoal_dtp": 4554778009.3, "pessoal_rcl_ajust": 9465261443.32, "pessoal_pct_rcl": 48.12, "pessoal_lim_max": 49.0, "pessoal_lim_prud": 46.55, "pessoal_lim_alerta": 44.1, "dc_bruta": 5556042195.05, "dcl": 5181842289.41, "divida_rcl_aj": 9470871217.32, "dc_pct_rcl": 58.66, "dcl_pct_rcl": 54.71, "divida_limite": 18941742434.64, "caixa_bruta_a2": 1964181656.67, "garantias_total": null, "garantias_pct_rcl": null, "garantias_limite": 1980001884.17, "opcredito_total": 438712332.43, "opcredito_apurado": 402212559.62, "opcredito_pct_rcl": 4.25, "opcredito_limite": 16.0, "caixa_bruta": 1788563600.18, "caixa_liquida": 137714880.95}, {"ano": 2020, "receita_corrente": 12320534566.06, "receita_impostos_taxas": 3882141943.61, "receita_impostos": 3578993856.79, "desp_corrente_total": 9606762895.77, "desp_corr_pessoal": 6074469405.38, "desp_corr_juros": 163831038.27, "desp_corr_outras": 3368462452.12, "desp_capital_total": 1186658899.37, "desp_cap_investimentos": 739845167.83, "desp_cap_inversoes": 52155689.89, "desp_cap_amortizacao": 394658041.65, "resultado_corrente": 2713771670.289999, "desp_corr_sobre_rec_corr": 77.97358827460488, "rcl": 11769739826.7, "receita_primaria": 12361717137.16, "despesa_primaria": 10234932715.22, "resultado_primario": 1824258253.97, "pessoal_dtp": 4608594404.55, "pessoal_rcl_ajust": 11729771030.71, "pessoal_pct_rcl": 39.29, "pessoal_lim_max": 49.0, "pessoal_lim_prud": 46.55, "pessoal_lim_alerta": 44.1, "dc_bruta": 6620917010.43, "dcl": 4367120256.94, "divida_rcl_aj": 11748154245.71, "dc_pct_rcl": 56.36, "dcl_pct_rcl": 37.17, "divida_limite": 23496308491.42, "caixa_bruta_a2": 3312311062.8, "garantias_total": null, "garantias_pct_rcl": null, "garantias_limite": 2584593934.06, "opcredito_total": 279318012.8, "opcredito_apurado": 151329273.72, "opcredito_pct_rcl": 1.29, "opcredito_limite": 16.0, "caixa_bruta": 3341460329.92, "caixa_liquida": 1856414230.33}, {"ano": 2021, "receita_corrente": 12073471905.9, "receita_impostos_taxas": 4630522531.45, "receita_impostos": 4249133095.93, "desp_corrente_total": 10235848260.64, "desp_corr_pessoal": 6038716252.54, "desp_corr_juros": 215703440.18, "desp_corr_outras": 3981428567.92, "desp_capital_total": 1835877761.73, "desp_cap_investimentos": 1189461105.25, "desp_cap_inversoes": 145583256.67, "desp_cap_amortizacao": 500833399.81, "resultado_corrente": 1837623645.2600002, "desp_corr_sobre_rec_corr": 84.77965858054468, "rcl": 11455231445.84, "receita_primaria": 12051863395.44, "despesa_primaria": 11355189182.38, "resultado_primario": 114056552.47, "pessoal_dtp": 4596148040.39, "pessoal_rcl_ajust": 11411172116.84, "pessoal_pct_rcl": 40.28, "pessoal_lim_max": 49.0, "pessoal_lim_prud": 46.55, "pessoal_lim_alerta": 44.1, "dc_bruta": 9046722686.49, "dcl": 5369389881.72, "divida_rcl_aj": 11441343980.84, "dc_pct_rcl": 79.07, "dcl_pct_rcl": 46.93, "divida_limite": 22882687961.68, "caixa_bruta_a2": 4395718975.5, "garantias_total": null, "garantias_pct_rcl": null, "garantias_limite": 2517095675.78, "opcredito_total": 1506420242.28, "opcredito_apurado": 1477380288.59, "opcredito_pct_rcl": 12.91, "opcredito_limite": 16.0, "caixa_bruta": 4281504378.39, "caixa_liquida": 3252220616.77}, {"ano": 2022, "receita_corrente": 14209024997.97, "receita_impostos_taxas": 4927826897.87, "receita_impostos": 4433451157.12, "desp_corrente_total": 12383238529.88, "desp_corr_pessoal": 7000655967.31, "desp_corr_juros": 318765232.18, "desp_corr_outras": 5063817330.39, "desp_capital_total": 2820866595.01, "desp_cap_investimentos": 2297971211.29, "desp_cap_inversoes": 148144207.81, "desp_cap_amortizacao": 374751175.91, "resultado_corrente": 1825786468.0900002, "desp_corr_sobre_rec_corr": 87.15051547624947, "rcl": 13517450096.11, "receita_primaria": 13830893072.4, "despesa_primaria": 14496747617.01, "resultado_primario": -1173141879.76, "pessoal_dtp": 5702169274.96, "pessoal_rcl_ajust": 13495207706.16, "pessoal_pct_rcl": 42.25, "pessoal_lim_max": 49.0, "pessoal_lim_prud": 46.55, "pessoal_lim_alerta": 44.1, "dc_bruta": 9067438865.9, "dcl": 6891399275.12, "divida_rcl_aj": 13507100759.16, "dc_pct_rcl": 67.13, "dcl_pct_rcl": 51.02, "divida_limite": 27014290391.22, "caixa_bruta_a2": 3050552546.87, "garantias_total": null, "garantias_pct_rcl": null, "garantias_limite": 2971562167.01, "opcredito_total": 143406268.11, "opcredito_apurado": 114563481.16, "opcredito_pct_rcl": 0.85, "opcredito_limite": 16.0, "caixa_bruta": 2695410006.66, "caixa_liquida": 1697975232.75}, {"ano": 2023, "receita_corrente": 16094558277.26, "receita_impostos_taxas": 5629430523.24, "receita_impostos": 5033249956.11, "desp_corrente_total": 13889625521.59, "desp_corr_pessoal": 8039038851.43, "desp_corr_juros": 573781732.13, "desp_corr_outras": 5276804938.03, "desp_capital_total": 3141809202.1, "desp_cap_investimentos": 2018902122.99, "desp_cap_inversoes": 344259858.22, "desp_cap_amortizacao": 778647220.89, "resultado_corrente": 2204932755.67, "desp_corr_sobre_rec_corr": 86.30013500410664, "rcl": 15380829481.76, "receita_primaria": 17634291337.89, "despesa_primaria": 17358108184.54, "resultado_primario": -78795008.98, "pessoal_dtp": 6163781348.0, "pessoal_rcl_ajust": 15352560354.63, "pessoal_pct_rcl": 40.15, "pessoal_lim_max": 49.0, "pessoal_lim_prud": 46.55, "pessoal_lim_alerta": 44.1, "dc_bruta": 10502539880.0, "dcl": 7236756157.34, "divida_rcl_aj": 15376524487.63, "dc_pct_rcl": 68.3, "dcl_pct_rcl": 47.06, "divida_limite": 30753948975.26, "caixa_bruta_a2": 4099864140.05, "garantias_total": null, "garantias_pct_rcl": null, "garantias_limite": 3382835387.28, "opcredito_total": 2047223097.91, "opcredito_apurado": 2000568397.91, "opcredito_pct_rcl": 13.01, "opcredito_limite": 16.0, "caixa_bruta": 3744688498.44, "caixa_liquida": 2731097104.09}, {"ano": 2024, "receita_corrente": 17981001087.44, "receita_impostos_taxas": 6448185793.08, "receita_impostos": 5786061702.57, "desp_corrente_total": 15897748652.46, "desp_corr_pessoal": 8909276886.04, "desp_corr_juros": 936624705.34, "desp_corr_outras": 6051847061.08, "desp_capital_total": 4312084727.78, "desp_cap_investimentos": 2940181434.28, "desp_cap_inversoes": 551131227.48, "desp_cap_amortizacao": 820772066.02, "resultado_corrente": 2083252434.9799995, "desp_corr_sobre_rec_corr": 88.4141465491864, "rcl": 17181161335.79, "receita_primaria": 19638662290.8, "despesa_primaria": 20434588254.54, "resultado_primario": -1733005722.17, "pessoal_dtp": 7124416506.14, "pessoal_rcl_ajust": 17101669200.12, "pessoal_pct_rcl": 41.66, "pessoal_lim_max": 49.0, "pessoal_lim_prud": 46.55, "pessoal_lim_alerta": 44.1, "dc_bruta": 13178868744.35, "dcl": 10752874948.48, "divida_rcl_aj": 17143155807.12, "dc_pct_rcl": 76.88, "dcl_pct_rcl": 62.72, "divida_limite": 34362322671.58, "caixa_bruta_a2": 3255816458.83, "garantias_total": null, "garantias_pct_rcl": null, "garantias_limite": 3771494277.57, "opcredito_total": 2416140668.46, "opcredito_apurado": 2367970977.26, "opcredito_pct_rcl": 13.81, "opcredito_limite": 16.0, "caixa_bruta": 3006246316.58, "caixa_liquida": 1888582428.42}, {"ano": 2025, "receita_corrente": 19568651527.29, "receita_impostos_taxas": 7129364137.52, "receita_impostos": 6388518032.6, "desp_corrente_total": 17822919438.6, "desp_corr_pessoal": 9519318145.06, "desp_corr_juros": 1392575852.35, "desp_corr_outras": 6911025441.19, "desp_capital_total": 5045153481.57, "desp_cap_investimentos": 3192024671.69, "desp_cap_inversoes": 845681506.66, "desp_cap_amortizacao": 1007447303.22, "resultado_corrente": 1745732088.6900024, "desp_corr_sobre_rec_corr": 91.0789351721275, "rcl": 18732289115.6, "receita_primaria": 21988898664.06, "despesa_primaria": 22595771820.95, "resultado_primario": -1253028103.22, "pessoal_dtp": 7052417642.0, "pessoal_rcl_ajust": 18659063456.64, "pessoal_pct_rcl": 37.8, "pessoal_lim_max": 49.0, "pessoal_lim_prud": 46.55, "pessoal_lim_alerta": 44.1, "dc_bruta": 15446811206.43, "dcl": 13350546206.89, "divida_rcl_aj": 18712321971.64, "dc_pct_rcl": 82.55, "dcl_pct_rcl": 71.35, "divida_limite": 37464578231.2, "caixa_bruta_a2": 2689844562.21, "garantias_total": null, "garantias_pct_rcl": null, "garantias_limite": 4116710833.76, "opcredito_total": 2891033102.48, "opcredito_apurado": 2873521910.78, "opcredito_pct_rcl": 15.36, "opcredito_limite": 16.0, "caixa_bruta": 2454486585.52, "caixa_liquida": 1642887154.45}, {"ano": 2026, "receita_corrente": 11296156486.04, "receita_impostos_taxas": 3830243987.62, "receita_impostos": 3387504884.41, "desp_corrente_total": 9473880612.4, "desp_corr_pessoal": 5001827800.11, "desp_corr_juros": 774512480.98, "desp_corr_outras": 3697540331.31, "desp_capital_total": 2720890775.04, "desp_cap_investimentos": 2031255072.15, "desp_cap_inversoes": 280299496.46, "desp_cap_amortizacao": 409336206.43, "resultado_corrente": 1822275873.6400013, "desp_corr_sobre_rec_corr": 83.86817785419312, "rcl": 20377278709.38, "receita_primaria": 12456818142.0, "despesa_primaria": 12234840049.3, "resultado_primario": 118859074.27, "pessoal_dtp": 7265052407.28, "pessoal_rcl_ajust": 19636840112.96, "pessoal_pct_rcl": 37.0, "pessoal_lim_max": 49.0, "pessoal_lim_prud": 46.55, "pessoal_lim_alerta": 44.1, "dc_bruta": 16997914853.39, "dcl": 12843933175.86, "divida_rcl_aj": 19695114338.96, "dc_pct_rcl": 86.31, "dcl_pct_rcl": 65.21, "divida_limite": 39390228677.92, "caixa_bruta_a2": 4631876621.3, "garantias_total": null, "garantias_pct_rcl": null, "garantias_limite": 4332925154.57, "opcredito_total": 2122251245.93, "opcredito_apurado": 2091608532.89, "opcredito_pct_rcl": 10.62, "opcredito_limite": 16.0, "caixa_bruta": 4631876621.3, "caixa_liquida": null}], "capag": [{"ano": 2018, "ind1": 59.71, "nota1": "A", "ind2": 94.8, "nota2": "B", "ind3": 121.41, "nota3": "C", "capag": "C", "nota1_inferida": true, "nota2_inferida": true, "nota3_inferida": true}, {"ano": 2019, "ind1": 67.49367889999999, "nota1": "B", "ind2": 94.7312103, "nota2": "B", "ind3": 79.5060304, "nota3": "A", "capag": "B"}, {"ano": 2020, "ind1": 59.585094500000004, "nota1": "A", "ind2": 97.8616396, "nota2": "C", "ind3": 347.73940630000004, "nota3": "C", "capag": "C"}, {"ano": 2021, "ind1": 56.25, "nota1": "A", "ind2": 91.22, "nota2": "B", "ind3": 53.66, "nota3": "A", "capag": "B"}, {"ano": 2022, "ind1": 79.0, "nota1": "B", "ind2": 88.86, "nota2": "A", "ind3": 37.2, "nota3": "A", "capag": "B"}, {"ano": 2023, "ind1": 68.93, "nota1": "B", "ind2": 89.9, "nota2": "B", "ind3": 55.85, "nota3": "A", "capag": "B"}, {"ano": 2024, "ind1": 68.56, "nota1": "B", "ind2": 92.05, "nota2": "B", "ind3": 1.39, "nota3": "B", "capag": "B+"}, {"ano": 2025, "ind1": 76.71, "nota1": "B", "ind2": 91.99, "nota2": "B", "ind3": 3.13, "nota3": "B", "capag": "B+"}], "meta": {"ente": "Governo do Estado do Piaui", "id_ente": 22, "fonte": "SICONFI/STN (RREO e RGF) e Boletim CAPAG/STN"}}</script>
 <script>
-// ── CONFIGURAÇÃO ─────────────────────────────────────────────────
-// data.json é gerado por scripts/build_pi.py (SICONFI id_ente=22 + CAPAG uf=PI)
-var DATA_URL = 'data.json';
+(function(){
+  "use strict";
+  const DB = JSON.parse(document.getElementById('data').textContent);
+  const AN = JSON.parse(document.getElementById('analysis').textContent);
+  const F = DB.fiscal, CAP = DB.capag;
+  const full = F.filter(d=>d.ano<=2025);           // exercicios completos (fluxos)
+  const allY = F;                                   // inclui 2026 parcial (estoques/razoes)
+  const cs = getComputedStyle(document.documentElement);
+  const col = n => cs.getPropertyValue('--'+n).trim();
+  const S = {s1:col('s1'),s2:col('s2'),s3:col('s3'),s4:col('s4'),s5:col('s5'),s6:col('s6'),s7:col('s7'),
+    good:col('good'),warn:col('warn'),crit:col('crit'),ink3:col('ink3'),accent:col('accent')};
+  const bi = v => v==null?null:v/1e9;
+  const nf = (v,d=1)=> v==null?'—':v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+  const fBi = v => v==null?'—':'R$ '+nf(bi(v),1)+' bi';
+  const fPct = (v,d=1)=> v==null?'—':nf(v,d)+'%';
 
-// ── HELPERS ──────────────────────────────────────────────────────
-function bdg(n,t){return '<span class="badge badge-'+t+'">'+n+'</span>';}
-function clean(v){if(v===null||v===undefined)return'';return String(v).trim();}
-function num(v){return parseFloat(String(v).replace(/\s/g,'').replace(',','.'));}
-function cssVar(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
-function fbi(v){v=num(v);if(isNaN(v))return'';var s=v<0?'−':'';return s+'R$ '+(Math.abs(v)/1e9).toFixed(1).replace('.',',')+' bi';}
+  const tt = document.getElementById('tt');
+  function showTT(html,vx,vy){ tt.innerHTML=html; tt.style.opacity=1;
+    const w=tt.offsetWidth||180, h=tt.offsetHeight||80, pad=8;
+    let x=vx+14, y=vy;
+    if(x+w+pad>window.innerWidth) x=vx-w-14;
+    if(x<pad) x=pad;
+    if(y+h+pad>window.innerHeight) y=window.innerHeight-h-pad;
+    if(y<pad) y=pad;
+    tt.style.left=x+'px'; tt.style.top=y+'px'; }
+  function hideTT(){ tt.style.opacity=0; }
 
-function citeRreo(period){
-  var p = String(period||'').split('/');
-  if (p.length !== 2) return 'RREO';
-  return 'RREO – '+p[1]+'º bimestre de '+p[0];
-}
-function citeRgf(period){
-  var p = String(period||'').split('/');
-  if (p.length !== 2) return 'RGF – Poder Executivo';
-  return 'RGF – Poder Executivo – '+p[1]+'º quadrimestre de '+p[0];
-}
-function setSources(meta){
-  var srcRreoClosed = citeRreo(meta && meta.rreo_closed_period);
-  var srcRgf = citeRgf(meta && meta.rgf_period);
-  function set(id, txt){ var el=document.getElementById(id); if(el) el.textContent='Fonte: '+txt; }
-  set('fonte-investimentos', srcRreoClosed + ', Anexo 01 (Balanço Orçamentário) — linha INVESTIMENTOS, coluna DESPESAS LIQUIDADAS ATÉ O BIMESTRE. RCL via ' + srcRgf + ', Anexo 01.');
-  set('fonte-caixa', srcRgf + ', Anexo 05 (Demonstrativo da Disponibilidade de Caixa) — linha TOTAL e TOTAL DOS RECURSOS NÃO VINCULADOS (I), coluna APÓS RPNP. Histórico: 3º quad de cada exercício.');
-  set('fonte-pessoal', srcRgf + ', Anexo 01 (Demonstrativo da Despesa com Pessoal) — DTP, % sobre a RCL Ajustada.');
-}
+  // ---------- generic SVG chart ----------
+  const SVGNS='http://www.w3.org/2000/svg';
+  function el(tag,at){const e=document.createElementNS(SVGNS,tag);for(const k in at)e.setAttribute(k,at[k]);return e;}
+  function niceMax(m){ if(m<=0)return 1; const p=Math.pow(10,Math.floor(Math.log10(m))); const n=m/p;
+    const s=n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10; return s*p; }
 
-// ── RENDER FUNCTIONS ─────────────────────────────────────────────
-function renderKpis(rows) {
-  var labelMap = {
-    orcamento_pi:'Orçamento do Piauí em 2026', rcl:'Receita Corrente Líquida',
-    investimento_rcl:'Investimento / RCL', capag:'Nota CAPAG', caixa:'Caixa Líquido'
-  };
-  var g = document.getElementById('kpi-grid');
-  rows.forEach(function(r) {
-    var chave = clean(r.chave);
-    var valor = clean(r.valor_bilhoes);
-    var sub   = clean(r.sub);
-    var cor   = clean(r.cor);
-    var label = labelMap[chave] || chave;
-    var tips = {
-      capag: 'A análise da capacidade de pagamento (CAPAG) apura a situação fiscal dos entes subnacionais que querem contrair novos empréstimos com garantia da União. Notas de A a D; até C+ é possível obter garantia.'
-    };
-    var rcl_tip = '<span class="has-tip">RCL<span class="tip">Receita Corrente Líquida</span></span>';
-    var labelHtml = tips[chave]
-      ? '<span class="has-tip">'+label+'<span class="tip">'+tips[chave]+'</span></span>'
-      : label.replace(/\bRCL\b/g, rcl_tip);
-    var span = (chave==='orcamento_pi') ? ' style="grid-column:span 2;"' : '';
-    g.innerHTML += '<div class="kpi '+cor+'"'+span+'><div class="kpi-label">'+labelHtml+'</div><div class="kpi-val cv-'+cor+'">'+valor+'</div><div class="kpi-sub">'+sub+'</div></div>';
-  });
-}
+  // W/H in viewBox units
+  const W=760,H=380, M={t:18,r:18,b:34,l:52};
+  const IW=W-M.l-M.r, IH=H-M.t-M.b;
 
-function renderInvestimento(rows, invReais) {
-  var piRow = rows.find(function(r){return clean(r.estado)==='PI';});
-  var media = rows.find(function(r){return clean(r.destaque)==='media';});
-  var pctPI = piRow ? num(piRow.pct) : null;
-  var pctMedia = media ? num(media.pct) : 8.4;
-
-  var diag = document.getElementById('inv-diag');
-  if (diag) {
-    diag.innerHTML =
-        '<li>Taxa investimento/RCL: <strong style="color:var(--color-accent-dark)">'+(pctPI!=null?pctPI.toFixed(1).replace('.',',')+'%':'—')+'</strong> — <strong>1º lugar no Brasil</strong> (2025).</li>'
-      + '<li>Mais que o <strong>dobro da média nacional</strong> ('+pctMedia.toFixed(1).replace('.',',')+'%).</li>'
-      + (invReais ? '<li>Em valores absolutos: <strong>'+fbi(invReais)+'</strong> liquidados em investimentos no exercício de 2025.</li>' : '')
-      + '<li>Sustentar esse ritmo depende do espaço anual de <strong>operações de crédito</strong> (teto de 16% da RCL) e da <strong>recomposição do caixa</strong>.</li>';
+  function baseSVG(host){
+    host.innerHTML='';
+    const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img'});
+    host.appendChild(svg); return svg;
   }
-
-  var labels = rows.map(function(r){
-    var estado = clean(r.estado);
-    var ranking = num(r.ranking);
-    if (clean(r.destaque)==='green') return estado+' ('+ranking+'º)';
-    return estado;
-  });
-  var data = rows.map(function(r){ return +num(r.pct).toFixed(2); });
-  var colors = rows.map(function(r){
-    var d = clean(r.destaque);
-    return d==='green' ? cssVar('--color-accent-dark') : d==='media' ? cssVar('--color-warning') : cssVar('--color-bg-soft');
-  });
-
-  document.getElementById('inv-chart-wrap').style.height = '320px';
-  new Chart(document.getElementById('chartInv'),{
-    type:'bar',
-    data:{labels:labels,datasets:[{data:data,backgroundColor:colors,borderRadius:3}]},
-    options:{
-      responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return c.parsed.y.toFixed(1)+'% da RCL';}}}},
-      scales:{
-        x:{ticks:{font:{size:11},autoSkip:false,maxRotation:90,minRotation:60},grid:{display:false}},
-        y:{ticks:{callback:function(v){return v+'%';},font:{size:11}},grid:{color:cssVar('--color-border')}}
-      }
+  function yAxis(svg,ymin,ymax,fmt){
+    const ticks=5;
+    for(let i=0;i<=ticks;i++){
+      const v=ymin+(ymax-ymin)*i/ticks;
+      const y=M.t+IH-(IH*i/ticks);
+      svg.appendChild(el('line',{class:'gl',x1:M.l,y1:y,x2:M.l+IW,y2:y}));
+      const t=el('text',{class:'axl',x:M.l-8,y:y+3.5,'text-anchor':'end'});
+      t.textContent=fmt(v); svg.appendChild(t);
     }
-  });
-}
-
-function renderCapag(rows, nota) {
-  document.getElementById('capag-nota').textContent = nota || '—';
-  var t = document.getElementById('capag-table');
-  t.innerHTML = '<tr><th>Indicador</th><th>Nota</th><th>Valor</th><th>Situação</th></tr>';
-  rows.forEach(function(r) {
-    var b = clean(r.badge);
-    t.innerHTML += '<tr><td><span class="has-tip">'+clean(r.indicador)
-      +'<span class="tip">'+clean(r.conceito)+'</span></span></td>'
-      +'<td>'+bdg(clean(r.nota),b)+'</td>'
-      +'<td style="text-align:center">'+clean(r.valor)+'</td>'
-      +'<td style="font-size:12px;color:var(--color-text-muted)">'+clean(r.obs)+'</td></tr>';
-  });
-}
-
-function renderCapagHist(rows) {
-  var t = document.getElementById('capag-hist');
-  var anos = rows.map(function(r){return clean(r.ano);});
-  t.innerHTML = '<tr><th>Indicador</th>'+anos.map(function(a){return'<th style="text-align:center">'+a+'</th>';}).join('')+'</tr>';
-  ['endividamento','poupanca','liquidez','consolidado'].forEach(function(ind,i){
-    var labels=['Endividamento','Poup. Corrente','Liquidez','Consolidado'];
-    var cells = rows.map(function(r){
-      var n=clean(r[ind]); var b=n.charAt(0)==='A'?'green':n.charAt(0)==='B'?'amber':n.charAt(0)==='C'||n.charAt(0)==='D'?'red':'';
-      return'<td style="text-align:center">'+(b?bdg(n,b):n)+'</td>';
-    }).join('');
-    t.innerHTML += '<tr><td style="font-weight:600">'+labels[i]+'</td>'+cells+'</tr>';
-  });
-}
-
-function renderCaixaChart(rows) {
-  var anos  = rows.map(function(r){return clean(r.ano);});
-  var liq   = rows.map(function(r){return+(num(r.caixa_liquido)/1e9).toFixed(2);});
-  var naoV  = rows.map(function(r){return+(num(r.nao_vinculado)/1e9).toFixed(2);});
-  new Chart(document.getElementById('chartCaixa'),{
-    type:'bar',
-    data:{labels:anos,datasets:[
-      {label:'Caixa líquido',       data:liq, backgroundColor:cssVar('--color-bg-soft'),borderRadius:4},
-      {label:'Rec. não vinculados', data:naoV,backgroundColor:cssVar('--color-warning'),borderRadius:4},
-    ]},
-    options:{responsive:true,maintainAspectRatio:false,
-      plugins:{legend:{display:false}},
-      scales:{y:{ticks:{callback:function(v){return(v<0?'−':'')+'R$ '+Math.abs(v).toFixed(1)+'bi';},font:{size:11}},grid:{color:cssVar('--color-border')}},x:{ticks:{font:{size:11}}}}}
-  });
-}
-
-function renderEndividamento(e) {
-  var sec = document.getElementById('endividamento');
-  if (!e || !e.limites || !e.limites.length) { if (sec) sec.style.display = 'none'; return; }
-  function fmtBi(v){ return 'R$ '+(num(v)/1e9).toFixed(2).replace('.',',')+' bi'; }
-  function fmtVal(v){ v=num(v); return Math.abs(v) >= 1e9 ? fmtBi(v) : 'R$ '+(v/1e6).toFixed(0)+' mi'; }
-  function pct(v){ return num(v).toFixed(2).replace('.',',')+'%'; }
-
-  var pe = document.getElementById('div-periodo');
-  if (pe) pe.textContent = clean(e.periodo);
-
-  var html = '';
-  e.limites.forEach(function(l){
-    var p = num(l.pct), lim = num(l.limite_pct), al = num(l.alerta_pct);
-    var fillW = Math.max(0.5, Math.min(100, p / lim * 100));
-    var alLeft = Math.min(100, al / lim * 100);
-    var col = p >= lim ? cssVar('--color-negative') : p >= al ? cssVar('--color-warning') : cssVar('--g500');
-    html +=
-      '<div class="gauge">'
-      + '<div class="gauge-head"><span class="gauge-name">'+l.nome+'</span>'
-        + '<span class="gauge-val" style="color:'+col+'">'+pct(l.pct)+' <small>/ '+lim+'%</small></span></div>'
-      + '<div class="gauge-track"><div class="gauge-alert" style="left:'+alLeft+'%"></div>'
-        + '<div class="gauge-fill" style="width:'+fillW+'%;background:'+col+'"></div></div>'
-      + '<div class="gauge-sub">'+fmtVal(l.valor)+' de um teto de '+fmtBi(l.limite_valor)+' · '+l.norma+'</div>'
-      + '</div>';
-  });
-  document.getElementById('endiv-gauges').innerHTML = html;
-
-  var dcl = e.limites.find(function(x){return x.chave==='dcl';});
-  var oc = e.limites.find(function(x){return x.chave==='oper_credito';});
-  var gar = e.limites.find(function(x){return x.chave==='garantias';});
-  document.getElementById('endiv-diag').innerHTML =
-      '<li><strong>Estoque</strong> (DCL): '+(dcl?pct(dcl.pct):'—')+' da RCL — teto de 200%. Endividamento acumulado <strong>confortável</strong> para o padrão estadual.</li>'
-    + '<li><strong>Fluxo</strong> (operações de crédito): '+(oc?pct(oc.pct):'—')+' de um teto de '+(oc?num(oc.limite_pct):16)+'% da RCL por ano — é o principal instrumento que sustenta o ritmo de investimento.</li>'
-    + '<li><strong>Garantias</strong>: '+(gar?pct(gar.pct)+' da RCL (teto de 22%)':'não há garantias concedidas registradas no período')+'.</li>'
-    + (e.dc!=null ? '<li>Dívida bruta (DC), antes das deduções: <strong>'+fmtBi(e.dc)+'</strong> ('+pct(e.dc_pct)+' da RCL).</li>' : '')
-    + '<li>O fluxo de hoje vira o estoque (DCL) de amanhã — por isso os limites operam em série.</li>';
-}
-
-function renderArt167a(a) {
-  var sec = document.getElementById('art167a');
-  if (!a || a.pct == null) { if (sec) sec.style.display = 'none'; return; }
-  function fmtBi(v){ return 'R$ '+(num(v)/1e9).toFixed(2).replace('.',',')+' bi'; }
-  function pct(v){ return num(v).toFixed(1).replace('.',',')+'%'; }
-  var p = num(a.pct), lim = num(a.limite_pct) || 95;
-  var over = p >= lim;
-  var col = over ? cssVar('--color-negative') : cssVar('--g500');
-
-  document.getElementById('a167-periodo').textContent = clean(a.periodo);
-
-  var fillW = Math.max(1, Math.min(100, p));
-  document.getElementById('a167-gauge').innerHTML =
-      '<div class="gauge"><div class="gauge-head">'
-      + '<span class="gauge-name">Relação apurada</span>'
-      + '<span class="gauge-val" style="color:'+col+'">'+pct(a.pct)+' <small>/ teto '+lim+'%</small></span></div>'
-      + '<div class="gauge-track"><div class="gauge-alert" style="left:'+lim+'%"></div>'
-      + '<div class="gauge-fill" style="width:'+fillW+'%;background:'+col+'"></div></div>'
-      + '<div class="gauge-sub">escala 0–100% · linha tracejada = teto de 95% (art. 167-A da CF)</div></div>';
-
-  document.getElementById('a167-kpis').innerHTML =
-      '<div class="kpi"><div class="kpi-label">Despesa corrente</div><div class="kpi-val">'+fmtBi(a.despesa_corrente)+'</div><div class="kpi-sub">'+(a.base_despesa||'')+'</div></div>'
-    + '<div class="kpi"><div class="kpi-label">Receita corrente</div><div class="kpi-val">'+fmtBi(a.receita_corrente)+'</div><div class="kpi-sub">realizada</div></div>';
-
-  var folga = (lim - p);
-  document.getElementById('a167-diag').innerHTML =
-      '<li>Relação atual: <strong style="color:'+col+'">'+pct(a.pct)+'</strong> — '+(over?'<strong>acima</strong>':'<strong>abaixo</strong>')+' do teto de '+lim+'% (apuração do exercício).</li>'
-    + '<li>Base legal: <strong>art. 167-A da CF</strong> (EC 109/2021). Só ao ultrapassar 95% fica <em>facultado</em> ao ente adotar as vedações de gasto.</li>'
-    + '<li>Vedações possíveis (se acionadas): reajustes e vantagens, criação de cargos, concursos, novas contratações, criação de despesa obrigatória.</li>';
-
-  var box = document.getElementById('a167-box');
-  if (over) {
-    box.style.background = 'var(--color-negative-bg)';
-    box.style.border = '1px solid var(--color-negative)';
-    box.innerHTML = '<strong>⚠ Piauí acima do teto de 95%.</strong> A relação despesa/receita corrente ultrapassou o gatilho do art. 167-A, o que <em>faculta</em> ao Estado adotar as vedações de gasto por ato próprio.';
-  } else {
-    box.style.background = 'var(--color-positive-bg)';
-    box.style.border = '1px solid var(--color-bg-soft)';
-    box.innerHTML = '<strong>✓ Piauí abaixo do teto de 95%.</strong> Há uma folga de <strong>'+folga.toFixed(1).replace('.',',')+' p.p.</strong> antes do gatilho do art. 167-A. As vedações de gasto <strong>não estão acionadas</strong> — é justamente essa margem que preserva o espaço para o investimento público.';
   }
-}
-
-function renderPessoal(rows) {
-  var p = {};
-  rows.forEach(function(r){ p[clean(r.chave)] = num(r.valor); });
-  function esp(lim){return'R$ '+((lim-p.atual_pct)/100*p.rcl_bi).toFixed(1)+' bi';}
-  var t = document.getElementById('pessoal-table');
-  t.innerHTML = '<tr><th>Limite</th><th>% RCL</th><th>Espaço</th></tr>';
-  [
-    ['Atual',      p.atual_pct+'%',      '—',                   'hl-green', true],
-    ['Alerta',     p.alerta_pct+'%',     esp(p.alerta_pct),     'hl-amber', false],
-    ['Prudencial', p.prudencial_pct+'%', esp(p.prudencial_pct), '',         false],
-    ['Máximo',     p.maximo_pct+'%',     esp(p.maximo_pct),     'hl-red',   false],
-  ].forEach(function(r){
-    t.innerHTML += '<tr class="'+r[3]+'"><td style="font-weight:'+(r[4]?700:400)+'">'+r[0]+'</td><td style="font-weight:'+(r[4]?700:400)+'">'+r[1]+'</td><td style="font-size:12px;color:var(--color-text-muted)">'+r[2]+'</td></tr>';
-  });
-}
-
-// ── INIT ─────────────────────────────────────────────────────────
-async function loadData() {
-  // 1) Dados embutidos (data.js → window.PI_DATA): funciona por file:// (duplo-clique).
-  if (window.PI_DATA) return window.PI_DATA;
-  // 2) Fallback: fetch do data.json (quando servido por HTTP).
-  var resp = await fetch(DATA_URL, {cache: 'no-store'});
-  if (!resp.ok) throw new Error('HTTP ' + resp.status);
-  return await resp.json();
-}
-
-async function init() {
-  try {
-    var d = await loadData();
-
-    var meta = d._meta || {};
-    var ref;
-    if (meta.updated_at) {
-      var dt = new Date(meta.updated_at);
-      ref = 'Atualização: ' + dt.toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});
-    } else {
-      ref = 'Atualização: ' + new Date().toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
-    }
-    ['hdr-ref','foot-ref','foot-ref2'].forEach(function(id){
-      var el=document.getElementById(id); if(el) el.textContent=ref;
+  function xLabels(svg,years){
+    const n=years.length;
+    years.forEach((yr,i)=>{
+      const x=M.l+(n===1?IW/2:IW*i/(n-1));
+      const t=el('text',{class:'axl x',x:x,y:M.t+IH+20}); t.textContent=yr; svg.appendChild(t);
     });
-
-    setSources(meta);
-    renderKpis(d.kpis || []);
-    var invReais = meta.raw_siconfi && meta.raw_siconfi.rreo_closed
-      ? meta.raw_siconfi.rreo_closed.investimento_liquidado : null;
-    renderInvestimento(d.investimentos || [], invReais);
-    renderCapag(d.capag || [], meta.capag_nota_consolidada || '—');
-    renderCapagHist(d.capag_historico || []);
-    renderCaixaChart(d.caixa || []);
-    renderEndividamento(d.endividamento);
-    renderArt167a(d.art_167a);
-    renderPessoal(d.pessoal || []);
-
-    document.getElementById('loading').style.display='none';
-    document.getElementById('main').style.display='block';
-
-  } catch(e) {
-    document.getElementById('loading').innerHTML =
-      '<div style="background:var(--color-negative-bg);border:1px solid var(--color-negative);border-radius:var(--radius-input);padding:20px;max-width:500px;color:var(--color-negative);font-size:13px;">'
-      +'<strong>Erro ao carregar dados.</strong><br>Não foi possível ler <code>data.json</code>. Rode <code>python scripts/build_pi.py</code> e suba o arquivo gerado.<br><br>'
-      +'<small style="color:var(--color-text-muted)">'+e.message+'</small></div>';
-    console.error(e);
   }
-}
+  const xPos=(i,n)=> M.l+(n===1?IW/2:IW*i/(n-1));
+  const yPos=(v,ymin,ymax)=> M.t+IH-(IH*(v-ymin)/(ymax-ymin));
 
-document.querySelectorAll('.section').forEach(function(s){
-  new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting)document.querySelectorAll('nav a').forEach(function(a){a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id);});});},{rootMargin:'-30% 0px -60% 0px'}).observe(s);
-});
+  // hover overlay: given years + rows(year->html), add vertical guide + tooltip
+  function addHover(svg,host,years,htmlFor){
+    const n=years.length;
+    const guide=el('line',{class:'hover-guide',y1:M.t,y2:M.t+IH,x1:0,x2:0}); svg.appendChild(guide);
+    const rect=el('rect',{x:M.l,y:M.t,width:IW,height:IH,fill:'transparent'});
+    svg.appendChild(rect);
+    function move(ev){
+      const r=svg.getBoundingClientRect();
+      const px=(ev.clientX-r.left)/r.width*W;
+      let i=Math.round((px-M.l)/(IW/(n-1||1))); i=Math.max(0,Math.min(n-1,i));
+      const gx=xPos(i,n); guide.setAttribute('x1',gx); guide.setAttribute('x2',gx); guide.style.opacity=1;
+      const vx=r.left+(gx/W)*r.width;
+      const vy=r.top+(M.t/H)*r.height;
+      showTT(htmlFor(i), vx, vy);
+    }
+    rect.addEventListener('mousemove',move);
+    rect.addEventListener('mouseleave',()=>{guide.style.opacity=0;hideTT();});
+    // touch
+    rect.addEventListener('touchstart',e=>{move(e.touches[0]);},{passive:true});
+    rect.addEventListener('touchmove',e=>{move(e.touches[0]);},{passive:true});
+  }
 
-init();
+  function swatch(c,line){return `<i style="background:${c};${line?'height:3px;width:14px;border-radius:2px;':''}"></i>`;}
+
+  // ----- line chart -----
+  function lineChart(host,{years,series,fmt=fBi,ymin=0,ymax=null,thresholds=[],valFmt=null}){
+    const svg=baseSVG(host);
+    let mx=ymax; if(mx==null){ mx=0; series.forEach(s=>s.data.forEach(v=>{if(v!=null&&v>mx)mx=v;}));
+      thresholds.forEach(t=>{if(t.y>mx)mx=t.y;}); mx=niceMax(mx*1.08); }
+    let mn=ymin; if(mn==null){ mn=Infinity; series.forEach(s=>s.data.forEach(v=>{if(v!=null&&v<mn)mn=v;})); mn=Math.min(0,mn);}
+    yAxis(svg,mn,mx,v=>fmt(fmtRaw(v,fmt)));
+    xLabels(svg,years);
+    thresholds.forEach(t=>{
+      const y=yPos(t.y,mn,mx);
+      svg.appendChild(el('line',{class:'thr',x1:M.l,x2:M.l+IW,y1:y,y2:y,stroke:t.color}));
+      const lb=el('text',{class:'thr-lab',x:M.l+IW-2,y:y-4,'text-anchor':'end',fill:t.color});
+      lb.textContent=t.label; svg.appendChild(lb);
+    });
+    const n=years.length;
+    series.forEach(s=>{
+      let dpath='';
+      s.data.forEach((v,i)=>{ if(v==null)return; const x=xPos(i,n),y=yPos(v,mn,mx);
+        dpath+=(dpath?'L':'M')+x+' '+y+' '; });
+      svg.appendChild(el('path',{d:dpath,fill:'none',stroke:s.color,'stroke-width':2.4,'stroke-linejoin':'round','stroke-linecap':'round'}));
+      // endpoint emphasis
+      let li=-1; s.data.forEach((v,i)=>{if(v!=null)li=i;});
+      if(li>=0){const x=xPos(li,n),y=yPos(s.data[li],mn,mx);
+        svg.appendChild(el('circle',{class:'dot-end',cx:x,cy:y,r:4,fill:s.color}));}
+    });
+    const vf = valFmt||fmt;
+    addHover(svg,host,years,i=>{
+      let h=`<div class="ty">${years[i]}${years[i]==2026?' · parcial':''}</div>`;
+      series.forEach(s=>{ h+=`<div class="tr"><span class="k">${swatch(s.color)}${s.name}</span><span class="v">${vf(s.data[i])}</span></div>`;});
+      return h;
+    });
+  }
+  function fmtRaw(v,fmt){return v;} // helper passthrough
+
+  // ----- stacked bar -----
+  function stackedBar(host,{years,series,fmt=fBi}){
+    const svg=baseSVG(host);
+    const n=years.length;
+    let mx=0; years.forEach((_,i)=>{let s=0;series.forEach(se=>s+=(se.data[i]||0));if(s>mx)mx=s;});
+    mx=niceMax(mx*1.05);
+    yAxis(svg,0,mx,v=>fmt(v)); xLabels(svg,years);
+    const bw=Math.min(46, IW/n*0.62);
+    years.forEach((yr,i)=>{
+      const cx=xPos(i,n); let acc=0;
+      series.forEach(se=>{
+        const v=se.data[i]||0; if(v<=0){return;}
+        const h=IH*v/mx; const y=M.t+IH-(IH*(acc+v)/mx);
+        svg.appendChild(el('rect',{x:cx-bw/2,y:y,width:bw,height:Math.max(0,h-2),rx:3,fill:se.color,stroke:col('surface'),'stroke-width':0.5}));
+        acc+=v;
+      });
+    });
+    addHover(svg,host,years,i=>{
+      let tot=0;series.forEach(s=>tot+=(s.data[i]||0));
+      let h=`<div class="ty">${years[i]}${years[i]==2026?' · parcial':''}</div>`;
+      series.slice().reverse().forEach(s=>{h+=`<div class="tr"><span class="k">${swatch(s.color)}${s.name}</span><span class="v">${fmt(s.data[i])}</span></div>`;});
+      h+=`<div class="tr" style="border-top:1px solid var(--panel-line);margin-top:4px;padding-top:4px"><span class="k">Total</span><span class="v">${fmt(tot)}</span></div>`;
+      return h;
+    });
+  }
+
+  // ----- simple bars (single series, +/-) -----
+  function barChart(host,{years,data,color,fmt=fBi}){
+    const svg=baseSVG(host); const n=years.length;
+    let mx=0,mn=0; data.forEach(v=>{if(v!=null){mx=Math.max(mx,v);mn=Math.min(mn,v);}});
+    mx=niceMax(mx*1.1); if(mn<0)mn=-niceMax(-mn*1.1);
+    // y grid incl zero
+    const ticks=5;
+    for(let i=0;i<=ticks;i++){const v=mn+(mx-mn)*i/ticks;const y=M.t+IH-(IH*i/ticks);
+      svg.appendChild(el('line',{class:'gl',x1:M.l,y1:y,x2:M.l+IW,y2:y}));
+      const t=el('text',{class:'axl',x:M.l-8,y:y+3.5,'text-anchor':'end'});t.textContent=fmt(v);svg.appendChild(t);}
+    xLabels(svg,years);
+    const zeroY=yPos(0,mn,mx);
+    const bw=Math.min(44,IW/n*0.6);
+    years.forEach((yr,i)=>{const v=data[i];if(v==null)return;const cx=xPos(i,n);
+      const y=yPos(v,mn,mx);const h=Math.abs(zeroY-y);
+      svg.appendChild(el('rect',{x:cx-bw/2,y:Math.min(y,zeroY),width:bw,height:Math.max(1,h),rx:3,fill:v<0?S.crit:color}));
+    });
+    addHover(svg,host,years,i=>`<div class="ty">${years[i]}${years[i]==2026?' · parcial':''}</div>`+
+      `<div class="tr"><span class="k">${swatch(data[i]<0?S.crit:color)}Resultado</span><span class="v">${fmt(data[i])}</span></div>`);
+  }
+
+  const yFull=full.map(d=>d.ano), yAll=allY.map(d=>d.ano);
+  const biFmt=v=>v==null?'—':nf(bi(v),0);        // eixo em bi inteiros
+  const biFmt1=v=>v==null?'—':nf(bi(v),1);
+  const pctFmt=v=>v==null?'—':nf(v,0)+'%';
+
+  // ===== KPIs =====
+  (function(){
+    const last=F.find(d=>d.ano===2025), prev=F.find(d=>d.ano===2024);
+    const cap25=CAP.find(c=>c.ano===2025);
+    function delta(cur,pr,inv){ if(cur==null||pr==null)return '';
+      const dd=cur-pr; const pc=pr?(dd/Math.abs(pr)*100):0;
+      const cls=dd>=0?'up':'down';
+      return `<span class="${cls}">${dd>=0?'▲':'▼'} ${nf(Math.abs(pc),1)}%</span> vs 2024`;
+    }
+    const cards=[
+      {lab:'Receita Corrente Líquida',val:fBi(last.rcl),d:delta(last.rcl,prev.rcl),k:''},
+      {lab:'Resultado primário',val:fBi(last.resultado_primario),d:delta(last.resultado_primario,prev.resultado_primario),
+        k:last.resultado_primario>0?'g':'c',st:last.resultado_primario>0?['st-good','Superávit']:['st-crit','Déficit']},
+      {lab:'DCL / RCL',val:fPct(last.dcl_pct_rcl),d:delta(last.dcl_pct_rcl,prev.dcl_pct_rcl,true),dinv:true,
+        k:'w',st:['st-warn','Subindo (teto 200%)']},
+      {lab:'Pessoal (DTP) / RCL',val:fPct(last.pessoal_pct_rcl),d:delta(last.pessoal_pct_rcl,prev.pessoal_pct_rcl,true),dinv:true,
+        k:'g',st:['st-good','Abaixo do alerta']},
+      {lab:'Operações de crédito / RCL',val:fPct(last.opcredito_pct_rcl),d:delta(last.opcredito_pct_rcl,prev.opcredito_pct_rcl,true),dinv:true,
+        k:'c',st:['st-crit','Colada no limite 16%']},
+      {lab:'CAPAG '+(cap25?cap25.ano:''),val:cap25?cap25.capag:'—',valSmall:' consolidada',
+        k:'g',st:['st-good','Nota '+(cap25?cap25.capag:'')+' (melhorou)']},
+    ];
+    const host=document.getElementById('kpis');
+    host.innerHTML=cards.map(c=>`<div class="kpi ${c.k}">
+      <div class="lab">${c.lab}</div>
+      <div class="val">${c.val}${c.valSmall?'<small>'+c.valSmall+'</small>':''}</div>
+      ${c.d?`<div class="delta ${c.dinv?'inv':''}">${c.d}</div>`:''}
+      ${c.st?`<div class="status ${c.st[0]}">● ${c.st[1]}</div>`:''}
+    </div>`).join('');
+    document.getElementById('kpi-note').textContent=
+      'Valores do exercício de 2025 (último ano encerrado). Variação frente a 2024. RCL e DTP em 12 meses; dívida e caixa como saldo ao fim do 3º quadrimestre.';
+  })();
+
+  // ===== 01 resultados =====
+  barChart(document.getElementById('c-prim'),{years:yFull,data:full.map(d=>d.resultado_primario),color:S.s1,fmt:biFmt1});
+  lineChart(document.getElementById('c-corr'),{years:yFull,series:[{name:'Resultado corrente',color:S.s3,data:full.map(d=>d.resultado_corrente)}],fmt:biFmt1});
+
+  // ===== 02 despesas =====
+  const dcSeries=[
+    {name:'Pessoal e encargos',color:S.s1,data:full.map(d=>d.desp_corr_pessoal)},
+    {name:'Outras desp. correntes',color:S.s3,data:full.map(d=>d.desp_corr_outras)},
+    {name:'Juros e encargos',color:S.s2,data:full.map(d=>d.desp_corr_juros)},
+  ];
+  stackedBar(document.getElementById('c-despcorr'),{years:yFull,series:dcSeries,fmt:biFmt1});
+  legend('l-despcorr',dcSeries);
+  const kcSeries=[
+    {name:'Investimentos',color:S.s1,data:full.map(d=>d.desp_cap_investimentos)},
+    {name:'Inversões financeiras',color:S.s6,data:full.map(d=>d.desp_cap_inversoes)},
+    {name:'Amortização da dívida',color:S.s4,data:full.map(d=>d.desp_cap_amortizacao)},
+  ];
+  stackedBar(document.getElementById('c-despcap'),{years:yFull,series:kcSeries,fmt:biFmt1});
+  legend('l-despcap',kcSeries);
+
+  // ===== 03 receitas =====
+  const recS=[
+    {name:'Receita corrente',color:S.s1,data:full.map(d=>d.receita_corrente)},
+    {name:'Impostos, taxas e contrib.',color:S.s2,data:full.map(d=>d.receita_impostos_taxas)},
+  ];
+  lineChart(document.getElementById('c-rec'),{years:yFull,series:recS,fmt:biFmt});
+  legend('l-rec',recS,true);
+
+  // ===== 04 divida =====
+  const divS=[
+    {name:'Dívida consolidada bruta (DC)',color:S.s2,data:allY.map(d=>d.dc_bruta)},
+    {name:'Dívida consolidada líquida (DCL)',color:S.s1,data:allY.map(d=>d.dcl)},
+  ];
+  lineChart(document.getElementById('c-div'),{years:yAll,series:divS,fmt:biFmt});
+  legend('l-div',divS,true);
+  const divP=[
+    {name:'DC / RCL',color:S.s2,data:allY.map(d=>d.dc_pct_rcl)},
+    {name:'DCL / RCL',color:S.s1,data:allY.map(d=>d.dcl_pct_rcl)},
+  ];
+  lineChart(document.getElementById('c-divpct'),{years:yAll,series:divP,fmt:pctFmt,valFmt:v=>fPct(v),
+    ymin:0,ymax:100});
+  legend('l-divpct',divP,true);
+
+  // ===== 05 pessoal =====
+  lineChart(document.getElementById('c-pess'),{years:yAll,
+    series:[{name:'DTP / RCL (Executivo)',color:S.s1,data:allY.map(d=>d.pessoal_pct_rcl)}],
+    fmt:pctFmt,valFmt:v=>fPct(v),ymin:0,ymax:52,
+    thresholds:[{y:49,label:'Máximo 49%',color:S.crit},{y:46.55,label:'Prudencial 46,55%',color:S.warn},{y:44.1,label:'Alerta 44,1%',color:S.s4}]});
+  legend('l-pess',[{name:'DTP/RCL',color:S.s1}],true);
+
+  // ===== 06 limites =====
+  (function(){
+    const last=F.find(d=>d.ano===2025);
+    document.getElementById('lim-sub').textContent='Exercício de '+last.ano+' · % da RCL ajustada';
+    const rows=[
+      {n:'DCL / RCL',v:last.dcl_pct_rcl,lim:200,scale:200},
+      {n:'Operações de crédito / RCL',v:last.opcredito_pct_rcl,lim:16,scale:16},
+      {n:'Garantias concedidas / RCL',v:last.garantias_pct_rcl||0,lim:22,scale:22},
+    ];
+    document.getElementById('limbars').innerHTML=rows.map(r=>{
+      const pct=Math.min(100,r.v/r.scale*100);
+      const cl=r.v/r.lim<0.8?'good':r.v/r.lim<1?'warn':'crit';
+      const c=cl==='good'?S.good:cl==='warn'?S.warn:S.crit;
+      return `<div class="limrow">
+        <div class="lh"><span class="ln">${r.n}</span><span class="lv" style="color:${c}">${fPct(r.v)}</span></div>
+        <div class="track"><div class="fill" style="width:${pct}%;background:${c}"></div>
+          <div class="limmark" style="left:calc(${Math.min(100,r.lim/r.scale*100)}% - 1px)"></div></div>
+        <div class="limcap"><span>0%</span><span>limite ${r.lim}%</span></div>
+      </div>`;
+    }).join('');
+  })();
+  const ltS=[
+    {name:'Operações de crédito / RCL',color:S.s3,data:allY.map(d=>d.opcredito_pct_rcl)},
+    {name:'Garantias / RCL',color:S.s6,data:allY.map(d=>d.garantias_pct_rcl)},
+  ];
+  lineChart(document.getElementById('c-limtraj'),{years:yAll,series:ltS,fmt:v=>nf(v,0)+'%',valFmt:v=>fPct(v),ymin:0,
+    thresholds:[{y:16,label:'Op. créd. 16%',color:S.crit}]});
+  legend('l-limtraj',ltS,true);
+
+  // ===== 07 caixa + eficiencia =====
+  const cxS=[
+    {name:'Caixa bruta',color:S.s1,data:yFull.map(y=>{const d=F.find(x=>x.ano===y);return d.caixa_bruta;})},
+    {name:'Caixa líquida',color:S.s3,data:yFull.map(y=>{const d=F.find(x=>x.ano===y);return d.caixa_liquida;})},
+  ];
+  lineChart(document.getElementById('c-caixa'),{years:yFull,series:cxS,fmt:biFmt});
+  legend('l-caixa',cxS,true);
+  lineChart(document.getElementById('c-efic'),{years:yAll,
+    series:[{name:'Desp. corrente / rec. corrente',color:S.s2,data:allY.map(d=>d.desp_corr_sobre_rec_corr)}],
+    fmt:v=>nf(v,0)+'%',valFmt:v=>fPct(v),ymin:70,ymax:100});
+  legend('l-efic',[{name:'Desp. corr. / rec. corr.',color:S.s2}],true);
+
+  // ===== 08 CAPAG =====
+  (function(){
+    const tl=document.getElementById('capag-tl');
+    tl.innerHTML=CAP.map(c=>{
+      const cls=c.capag==='B+'?'Bp':c.capag;
+      return `<div class="capag-cell"><div class="yr">${c.ano}</div><div class="lt ${cls}">${c.capag}</div></div>`;
+    }).join('');
+    const yC=CAP.map(c=>c.ano);
+    const c12=[
+      {name:'Ind.1 — Endividamento (DC/RCL)',color:S.s2,data:CAP.map(c=>c.ind1)},
+      {name:'Ind.2 — Poupança corrente',color:S.s1,data:CAP.map(c=>c.ind2)},
+    ];
+    lineChart(document.getElementById('c-cap12'),{years:yC,series:c12,fmt:v=>nf(v,0)+'%',valFmt:v=>fPct(v),ymin:0,
+      thresholds:[{y:150,label:'Ind.1: teto nota B (150%)',color:S.s2},{y:95,label:'Ind.2: teto nota B (95%)',color:S.s1}]});
+    legend('l-cap12',c12,true);
+    // notas grid
+    renderNotas(document.getElementById('c-capnotas'),CAP);
+  })();
+
+  function renderNotas(host,cap){
+    const cols=['Ind.1','Ind.2','Ind.3','CAPAG'];
+    let h='<table style="min-width:0;width:100%;font-size:12.5px"><thead><tr><th style="text-align:left">Ano</th>';
+    cols.forEach(c=>h+=`<th style="text-align:center">${c}</th>`); h+='</tr></thead><tbody>';
+    cap.forEach(c=>{
+      const b=(n)=>{const cls='nb-'+(n||'').replace('+','');return `<span class="nota-badge ${cls}">${n||'—'}</span>`;};
+      h+=`<tr><td style="text-align:left;font-weight:600">${c.ano}</td>
+        <td style="text-align:center">${b(c.nota1)}</td>
+        <td style="text-align:center">${b(c.nota2)}</td>
+        <td style="text-align:center">${b(c.nota3)}</td>
+        <td style="text-align:center">${b(c.capag)}</td></tr>`;
+    });
+    h+='</tbody></table>';
+    host.innerHTML=h;
+  }
+
+  // ===== legend helper =====
+  function legend(id,series,line){
+    document.getElementById(id).innerHTML=series.map(s=>
+      `<span><i class="${line?'ln':''}" style="background:${s.color}"></i>${s.name}</span>`).join('');
+  }
+
+  // ===== 09 table =====
+  (function(){
+    const rows=[
+      {g:'RECEITAS (R$ mi)'},
+      {k:'receita_corrente',l:'Receita corrente total'},
+      {k:'receita_impostos_taxas',l:'  Impostos, taxas e contrib.'},
+      {k:'receita_impostos',l:'  Impostos'},
+      {k:'rcl',l:'Receita Corrente Líquida (RCL)'},
+      {g:'DESPESA CORRENTE (R$ mi)'},
+      {k:'desp_corrente_total',l:'Despesa corrente total'},
+      {k:'desp_corr_pessoal',l:'  Pessoal e encargos'},
+      {k:'desp_corr_juros',l:'  Juros e encargos da dívida'},
+      {k:'desp_corr_outras',l:'  Outras despesas correntes'},
+      {g:'DESPESA DE CAPITAL (R$ mi)'},
+      {k:'desp_capital_total',l:'Despesa de capital total'},
+      {k:'desp_cap_investimentos',l:'  Investimentos'},
+      {k:'desp_cap_inversoes',l:'  Inversões financeiras'},
+      {k:'desp_cap_amortizacao',l:'  Amortização da dívida'},
+      {g:'RESULTADOS (R$ mi)'},
+      {k:'resultado_corrente',l:'Resultado corrente'},
+      {k:'receita_primaria',l:'Receita primária'},
+      {k:'despesa_primaria',l:'Despesa primária'},
+      {k:'resultado_primario',l:'Resultado primário'},
+      {g:'DÍVIDA E LIMITES'},
+      {k:'dc_bruta',l:'Dívida consolidada bruta (R$ mi)'},
+      {k:'dcl',l:'Dívida consolidada líquida (R$ mi)'},
+      {k:'dc_pct_rcl',l:'DC / RCL (%)',p:1},
+      {k:'dcl_pct_rcl',l:'DCL / RCL (%) — lim. 200%',p:1},
+      {k:'pessoal_pct_rcl',l:'Pessoal DTP / RCL (%) — lim. 49%',p:1},
+      {k:'opcredito_pct_rcl',l:'Operações de crédito / RCL (%) — lim. 16%',p:1},
+      {k:'garantias_pct_rcl',l:'Garantias / RCL (%) — lim. 22%',p:1},
+      {g:'CAIXA (R$ mi)'},
+      {k:'caixa_bruta',l:'Disponibilidade de caixa bruta'},
+      {k:'caixa_liquida',l:'Disponibilidade de caixa líquida'},
+      {k:'desp_corr_sobre_rec_corr',l:'Desp. corrente / rec. corrente (%)',p:1},
+    ];
+    const years=F.map(d=>d.ano);
+    let h='<thead><tr><th>Indicador</th>';
+    years.forEach(y=>h+=`<th>${y}${y===2026?'*':''}</th>`); h+='</tr></thead><tbody>';
+    rows.forEach(r=>{
+      if(r.g){h+=`<tr><td class="grp" colspan="${years.length+1}">${r.g}</td></tr>`;return;}
+      h+=`<tr><td>${r.l.replace(/^  /,'&nbsp;&nbsp;&nbsp;')}</td>`;
+      F.forEach(d=>{let v=d[r.k];
+        let disp='—';
+        if(v!=null){ disp = r.p!=null ? nf(v,r.p)+'%' : nf(v/1e6,0); }
+        h+=`<td class="tnum">${disp}</td>`;
+      });
+      h+='</tr>';
+    });
+    h+='</tbody>';
+    document.getElementById('tbl').innerHTML=h;
+  })();
+
+  // ===== 10 takeaways =====
+  (function(){
+    const d25=F.find(d=>d.ano===2025), d17=F.find(d=>d.ano===2017), d21=F.find(d=>d.ano===2021);
+    const tks=[
+      {ic:'warn',t:`<b>Endividamento em alta acelerada.</b> A dívida consolidada líquida subiu de <b>${fPct(d17.dcl_pct_rcl)} da RCL em 2017 para ${fPct(d25.dcl_pct_rcl)} em 2025</b> — quase o dobro. O motor foi a própria dívida (estoque real +170%), não o denominador. Ainda muito abaixo do teto de 200%, mas o ritmo é o que chama atenção.`},
+      {ic:'good',t:`<b>Investimento público recorde.</b> O investimento direto cresceu <b>+216% em termos reais</b> (2017–2025) e quase dobrou na média da gestão Fonteles. O Piauí virou <b>o estado que mais investe em proporção da receita</b> (~17% da RCL em 2024, líder nacional) — o contraste mais forte com estados maduros.`},
+      {ic:'good',t:`<b>Despesa de pessoal saneada.</b> O gasto com pessoal caiu de <b>~48% da RCL (2017–2019, acima do limite prudencial de 46,55%) para ${fPct(d25.pessoal_pct_rcl)} em 2025</b> — de zona de risco para folga confortável. Foi ganho real de espaço fiscal, viabilizado por uma RCL que cresceu mais rápido que a folha.`},
+      {ic:'warn',t:`<b>Custo do crédito subindo.</b> A contrapartida do endividamento aparece nos juros: <b>+482% em termos reais</b> no período (de base baixa). As <b>operações de crédito já estão em ${fPct(d25.opcredito_pct_rcl)} da RCL</b> — coladas no teto anual de 16% do Senado, o principal ponto de atenção.`},
+      {ic:'warn',t:`<b>Déficits primários recorrentes.</b> O resultado primário foi negativo em vários anos (R$ ${nf(bi(d25.resultado_primario),1)} bi em 2025). É consistente com um Estado que investe acima da própria poupança, financiando-se por dívida — sustentável enquanto os investimentos gerarem retorno e o crédito não esgotar.`},
+      {ic:'info',t:`<b>Economia dependente de transferências.</b> Apenas <b>~36% da receita corrente vem de tributos próprios</b>; o restante são transferências (FPE, SUS, FUNDEB). Isso torna a arrecadação menos volátil, mas limita a autonomia — e faz do FPE, não do ICMS, o principal vetor da receita.`},
+      {ic:'good',t:`<b>CAPAG em melhora: de "C" a "B+".</b> A nota saiu de <b>C (2018/2020) para B+ (2024–2025)</b>. O endividamento (Ind.1) ainda é o ponto forte histórico do Piauí (nota A/B, dívida baixa) — mas é justamente ele que a alavancagem recente vem pressionando.`},
+    ];
+    document.getElementById('takeaways').innerHTML=tks.map(t=>
+      `<div class="tk"><div class="ic ${t.ic}">${t.ic==='good'?'✓':t.ic==='warn'?'!':t.ic==='crit'?'×':'i'}</div><div class="tx">${t.t}</div></div>`
+    ).join('');
+  })();
+
+  // ===== NEW: horizontal ranked bar =====
+  function hbarRanked(host,{items,fmt}){
+    host.innerHTML='';
+    const rows=items.slice().sort((a,b)=>b.value-a.value);
+    const n=rows.length, rowH=30, padT=8, padB=26, lft=160, rgt=50;
+    const w=760, h=padT+padB+n*rowH, iw=w-lft-rgt;
+    const svg=el('svg',{viewBox:`0 0 ${w} ${h}`,role:'img'}); host.appendChild(svg);
+    let mx=0; rows.forEach(r=>mx=Math.max(mx,Math.abs(r.value))); mx=niceMax(mx*1.05);
+    const hasNeg=rows.some(r=>r.value<0);
+    const dmin=hasNeg?-mx:0, dmax=mx;
+    const sx=v=>lft+iw*((v-dmin)/(dmax-dmin));
+    const zx=sx(0);
+    // vertical gridlines
+    const gt=hasNeg?[-mx,-mx/2,0,mx/2,mx]:[0,mx/4,mx/2,3*mx/4,mx];
+    gt.forEach(v=>{const x=sx(v);
+      svg.appendChild(el('line',{class:'gl',x1:x,y1:padT,x2:x,y2:h-padB}));
+      const t=el('text',{class:'axl x',x:x,y:h-padB+16});t.textContent=nf(v,0)+'%';svg.appendChild(t);});
+    svg.appendChild(el('line',{x1:zx,y1:padT,x2:zx,y2:h-padB,stroke:col('axis'),'stroke-width':1.4}));
+    rows.forEach((r,i)=>{
+      const y=padT+i*rowH+4, bh=rowH-13;
+      const pos=r.value>=0, c=pos?S.s1:S.s7;
+      const x0=Math.min(zx,sx(r.value)), bw=Math.abs(sx(r.value)-zx);
+      const rc=el('rect',{x:x0,y:y,width:Math.max(1,bw),height:bh,rx:3,fill:c});
+      svg.appendChild(rc);
+      const nm=el('text',{class:'axl',x:lft-10,y:y+bh/2+4,'text-anchor':'end',fill:col('ink-2')});
+      nm.setAttribute('style','font-size:12px'); nm.textContent=r.name; svg.appendChild(nm);
+      const vl=el('text',{x:pos?sx(r.value)+6:sx(r.value)-6,y:y+bh/2+4,'text-anchor':pos?'start':'end',
+        fill:c});
+      vl.setAttribute('style','font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums');
+      vl.textContent=(pos?'+':'')+nf(r.value,0)+'%'; svg.appendChild(vl);
+    });
+  }
+
+  // ===== NEW: trajetória real indexada =====
+  (function(){
+    const keys=['receita_corrente','desp_corr_pessoal','desp_corr_juros','desp_cap_investimentos'];
+    const names={receita_corrente:'Receita corrente',desp_corr_pessoal:'Pessoal',desp_corr_juros:'Juros da dívida',desp_cap_investimentos:'Investimentos'};
+    const colors={receita_corrente:S.s1,desp_corr_pessoal:S.s3,desp_corr_juros:S.s2,desp_cap_investimentos:S.s7};
+    const yrs=[]; for(let y=2017;y<=2025;y++)yrs.push(y);
+    const series=keys.map(k=>{
+      const base=AN.real_series[k]['2017'];
+      return {name:names[k],color:colors[k],data:yrs.map(y=>{const v=AN.real_series[k][y];return v==null?null:v/base*100;})};
+    });
+    lineChart(document.getElementById('c-realidx'),{years:yrs,series,fmt:v=>nf(v,0),valFmt:v=>nf(v,0)+' (2017=100)',
+      thresholds:[{y:100,label:'2017 = 100',color:col('axis')}]});
+    legend('l-realidx',series,true);
+  })();
+
+  // ===== NEW: rankings =====
+  (function(){
+    const mk=src=>AN.comps.map(k=>({name:AN.labels[k],value:src[k].var_total_real}));
+    hbarRanked(document.getElementById('c-rankfull'),{items:mk(AN.full)});
+    hbarRanked(document.getElementById('c-ranktarc'),{items:mk(AN.tarcisio)});
+  })();
+
+  // ===== NEW: radiografia inversões financeiras =====
+  (function(){
+    const INV=JSON.parse(document.getElementById('inv').textContent);
+    const yrs=INV.map(d=>d.ano);
+    const S_=[
+      {name:'Aumento de capital de empresas',color:S.s1,key:'capital'},
+      {name:'Execução de PPP',color:S.s2,key:'ppp'},
+      {name:'Intraorçamentária (entre órgãos)',color:S.s6,key:'intra'},
+      {name:'Títulos, imóveis e outros',color:S.s4,key:'outros2'},
+    ];
+    const series=S_.map(s=>({name:s.name,color:s.color,
+      data:INV.map(d=> s.key==='outros2' ? (d.titulos+d.imoveis+d.outros) : d[s.key])}));
+    stackedBar(document.getElementById('c-inv'),{years:yrs,series,fmt:v=>nf(v==null?0:v/1e9,1)});
+    legend('l-inv',series);
+    // breakdown 2025
+    const d25=INV.find(d=>d.ano===2025);
+    const parts=[
+      {n:'Aumento de capital de empresas',v:d25.capital,c:S.s1},
+      {n:'Execução de PPP',v:d25.ppp,c:S.s2},
+      {n:'Intraorçamentária',v:d25.intra,c:S.s6},
+      {n:'Títulos, imóveis e outros',v:d25.titulos+d25.imoveis+d25.outros,c:S.s4},
+    ];
+    const tot=d25.total;
+    document.getElementById('inv-breakdown').innerHTML=parts.map(p=>{
+      const pc=p.v/tot*100;
+      return `<div class="limrow" style="margin-bottom:12px">
+        <div class="lh"><span class="ln">${p.n}</span><span class="lv" style="color:${p.c}">R$ ${nf(p.v/1e9,1)} bi · ${nf(pc,0)}%</span></div>
+        <div class="track"><div class="fill" style="width:${Math.max(1,pc)}%;background:${p.c}"></div></div>
+      </div>`;
+    }).join('');
+  })();
+
+  // ===== NEW: investimento ampliado =====
+  (function(){
+    const A=JSON.parse(document.getElementById('ampl').textContent);
+    const yrs=A.series.map(d=>d.ano);
+    const series=[
+      {name:'Investimento direto',color:S.s3,key:'invdir'},
+      {name:'Aumento de capital de empresas',color:S.s1,key:'capital'},
+      {name:'Aportes de PPP',color:S.s2,key:'ppp'},
+    ].map(s=>({name:s.name,color:s.color,data:A.series.map(d=>d[s.key])}));
+    stackedBar(document.getElementById('c-ampl'),{years:yrs,series,fmt:v=>nf(v==null?0:v/1e9,1)});
+    legend('l-ampl',series);
+    // médias por gestão
+    const g=[A.avgs.gestao_ant,A.avgs.tarcisio];
+    const maxv=Math.max(...g.map(x=>x.ampl));
+    function grp(x){
+      return `<div style="margin-bottom:18px">
+        <div style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:8px">${x.label}</div>
+        <div class="limrow" style="margin-bottom:9px">
+          <div class="lh"><span class="ln">Investimento direto</span><span class="lv" style="color:${S.s3}">R$ ${nf(x.invdir/1e9,1)} bi</span></div>
+          <div class="track"><div class="fill" style="width:${x.invdir/maxv*100}%;background:${S.s3}"></div></div></div>
+        <div class="limrow">
+          <div class="lh"><span class="ln">Investimento ampliado</span><span class="lv" style="color:${S.s1}">R$ ${nf(x.ampl/1e9,1)} bi</span></div>
+          <div class="track"><div class="fill" style="width:${x.ampl/maxv*100}%;background:${S.s1}"></div></div></div>
+      </div>`;
+    }
+    const dDir=(g[1].invdir/g[0].invdir-1)*100, dAmp=(g[1].ampl/g[0].ampl-1)*100;
+    document.getElementById('ampl-avg').innerHTML=g.map(grp).join('')+
+      `<div style="display:flex;gap:10px;margin-top:4px">
+        <div style="flex:1;text-align:center;padding:10px;background:var(--surface-2);border-radius:9px">
+          <div style="font-size:11px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em">Δ direto</div>
+          <div style="font-family:var(--serif);font-size:22px;font-weight:700;color:${S.good}">${dDir>=0?'+':''}${nf(dDir,0)}%</div></div>
+        <div style="flex:1;text-align:center;padding:10px;background:var(--surface-2);border-radius:9px">
+          <div style="font-size:11px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em">Δ ampliado</div>
+          <div style="font-family:var(--serif);font-size:22px;font-weight:700;color:${S.good}">${dAmp>=0?'+':''}${nf(dAmp,0)}%</div></div>
+      </div>`;
+  })();
+
+  // ===== NEW: decomposição dívida/RCL =====
+  (function(){
+    const d=AN.decomp['Período completo 2017→2025'];
+    const scale=175;
+    const rows=[
+      {n:'2017 — ponto de partida',v:d.r0,c:S.ink3||col('ink-3')},
+      {n:'Só efeito RCL (dívida fixa)',v:d.ratio_so_rcl,c:S.good,tag:'denominador teria reduzido ↓'},
+      {n:'Só efeito dívida (RCL fixa)',v:d.ratio_so_dcl,c:S.crit,tag:'numerador elevou ↑'},
+      {n:'2025 — resultado real',v:d.r1,c:S.s1},
+    ];
+    document.getElementById('decomp-viz').innerHTML=rows.map(r=>{
+      const pct=Math.min(100,r.v/scale*100);
+      return `<div class="limrow">
+        <div class="lh"><span class="ln">${r.n}${r.tag?' · <b style="color:'+r.c+'">'+r.tag+'</b>':''}</span><span class="lv" style="color:${r.c}">${nf(r.v,0)}%</span></div>
+        <div class="track"><div class="fill" style="width:${pct}%;background:${r.c}"></div></div>
+      </div>`;
+    }).join('')+`<div class="limcap"><span>0%</span><span>teto do Senado (200%) fora da escala — muito acima</span></div>`;
+    // stats
+    function stat(lab,nom,real){
+      const cn=nom>=0?S.crit:S.good, cr=real>=0?S.crit:S.good;
+      return `<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--panel-line)">
+        <span style="color:var(--ink-2);font-size:13px">${lab}</span>
+        <span style="font-variant-numeric:tabular-nums;font-size:13px">nominal <b style="color:${cn}">${nom>=0?'+':''}${nf(nom,1)}%</b>
+        &nbsp;·&nbsp; real <b style="color:${cr}">${real>=0?'+':''}${nf(real,1)}%</b></span></div>`;
+    }
+    document.getElementById('decomp-stats').innerHTML=
+      stat('Dívida consolidada líquida (2017→2025)',d.dcl_nom_g,d.dcl_real_g)+
+      stat('Receita Corrente Líquida (2017→2025)',d.rcl_nom_g,d.rcl_real_g);
+  })();
+
+  // ===== NEW: leitura crítica =====
+  (function(){
+    const items=[
+      {ic:'data',t:`<b>Alavancagem acelerada para investir.</b> Ao contrário da maioria dos estados, a dívida/RCL do Piauí <b>subiu</b> de 41% (2017) para 71% (2025) — e a decomposição mostra que o motor foi o <b>numerador (a dívida)</b>: o estoque líquido cresceu +170% em termos reais, contra +55% da RCL. Foi uma opção deliberada de contrair crédito para antecipar investimento, ainda dentro dos limites legais.`},
+      {ic:'data',t:`<b>Salto real do investimento.</b> O investimento público direto cresceu <b>+216% em termos reais</b> de 2017 a 2025 e quase <b>dobrou (+92%) na média da gestão Fonteles</b> frente à anterior. O Piauí passou a liderar o ranking nacional de investimento como proporção da receita (~17% da RCL, o maior do país em 2024).`},
+      {ic:'data',t:`<b>Juros e serviço da dívida em alta.</b> A contrapartida do endividamento aparece nas despesas: os <b>juros cresceram +482% em termos reais</b> no período (partindo de base baixa), e as amortizações também subiram. É o custo de trazer investimento do futuro para o presente.`},
+      {ic:'crit',t:`<b>Debate sobre comprometer o futuro.</b> A oposição na Assembleia questiona os <b>empréstimos bilionários</b> (BB, BID, AFD) e o risco de "comprometer as futuras administrações". O governo rebate que <b>"tem capacidade de endividamento"</b>, que o estoque ainda é baixo e que o pagamento não afeta as próximas gerações.`},
+      {ic:'crit',t:`<b>Déficits primários recorrentes.</b> O resultado primário foi <b>negativo em vários anos</b> (2018, 2019, 2022, 2024, 2025), reflexo direto do ciclo de investimento financiado por dívida. Não é descontrole — é o padrão esperado de quem investe acima da poupança própria —, mas exige que os projetos gerem retorno para não virar desequilíbrio estrutural.`},
+      {ic:'info',t:`<b>Ponto de partida favorável (e diferente de SP).</b> O Piauí é um dos <b>dois únicos estados sem dívida com o Tesouro Nacional</b> — sua dívida é com bancos e multilaterais, não sujeita ao reindexador IPCA+4% da LC 148/2014. Isso lhe dava espaço para alavancar; a questão é a velocidade com que esse espaço está sendo consumido (operações de crédito já em 15,4% da RCL, coladas no teto de 16%).`},
+    ];
+    document.getElementById('crit').innerHTML=items.map(t=>{
+      const cls=t.ic==='crit'?'warn':t.ic==='data'?'info':t.ic;
+      const sym=t.ic==='crit'?'!':t.ic==='data'?'◆':'ℹ';
+      return `<div class="tk"><div class="ic ${cls}">${sym}</div><div class="tx">${t.t}</div></div>`;
+    }).join('');
+  })();
+
+})();
 </script>
+
 </body>
 </html>
