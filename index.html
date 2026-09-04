@@ -221,6 +221,27 @@
     </div>
   </section>
 
+  <!-- NEW Drivers do resultado primário -->
+  <section>
+    <div class="sec-head"><span class="sec-num"></span><h2>Resultado primário — o que pressiona e o que ajuda</h2></div>
+    <p class="sec-desc">O resultado primário é a receita primária menos a despesa primária (exclui juros e
+      amortização, que são financeiros). Decompondo os componentes ao longo do tempo, fica claro o balanço de
+      forças no Piauí: a <b>receita cresceu forte (joga a favor)</b>, mas as <b>despesas primárias cresceram
+      mais</b>, empurrando o resultado para o déficit. Valores em R$ bilhões correntes.</p>
+    <div class="panel" style="margin-bottom:18px">
+      <h3>Drivers da variação real · 2017 → 2025</h3>
+      <p class="psub">Quanto cada item adicionou (+) ou subtraiu (−) do resultado · R$ bilhões reais (base 2025)</p>
+      <div class="limbars" id="prim-drivers"></div>
+    </div>
+    <div class="tablewrap"><table id="tbl-prim"></table></div>
+    <p class="note">"Demais desp. primárias" = despesa primária menos os quatro componentes destacados; inclui
+      sobretudo despesas <b>intraorçamentárias/RPPS</b> e transferências. O <b>Resultado primário</b> é o valor
+      oficial do RREO Anexo 06 (com RPPS) e pode diferir levemente de (Receita − Despesa) da tabela por ajustes de
+      RPPS na apuração. Base liquidada; 2026 é parcial (até junho). Leitura: no período, a receita real subiu
+      ~R$ 7 bi, mas o custeio (outras despesas correntes, +R$ 3,2 bi), os investimentos (+R$ 2,2 bi) e o pessoal
+      (+R$ 1,9 bi) subiram mais no conjunto — daí o giro para déficit.</p>
+  </section>
+
   <!-- 2 Despesa corrente -->
   <section>
     <div class="sec-head"><span class="sec-num"></span><h2>Composição da despesa</h2></div>
@@ -302,16 +323,21 @@
         <p class="psub">Composição dos R$ 0,85 bi de 2025</p>
         <div id="inv-breakdown"></div>
         <p class="note" style="margin-top:14px">Praticamente toda a inversão financeira do Piauí é
-          <b>aumento de capital de empresas estatais</b> (R$ 0,84 bi em 2025) — aportes do Tesouro para
-          capitalizar companhias do próprio Estado (saneamento, fomento e outras dependentes). É uma linha
-          <b>pequena e concentrada</b>, sem os componentes de PPP e transferência entre órgãos que aparecem em
-          estados com grandes programas de concessão. Para o Piauí, portanto, a discussão de "investimento
-          ampliado" quase se confunde com o <b>investimento direto</b> — tratado na seção seguinte.</p>
+          <b>aumento de capital de empresas estatais</b> (R$ 0,84 bi em 2025). O SICONFI só chega ao "elemento",
+          mas a imprensa e o Diário Oficial identificam os destinos: a <b>ETIPI</b> (Empresa de Tecnologia da
+          Informação do Piauí, criada em 2023) recebeu <b>mais de R$ 213 mi</b> em aumento/integralização de
+          capital até 2026 — alvo de críticas por <b>falta de transparência</b> (balanços de 2024–2025 não
+          publicados, insolvência técnica); e a companhia do <b>Porto Piauí</b> teve integralização de capital
+          autorizada em 2025. São aportes alinhados às agendas de <b>transformação digital e logística</b> — e a
+          discussão de "investimento ampliado" quase se confunde com o <b>investimento direto</b> no Piauí, já que
+          não há PPP nem operação entre órgãos relevante.</p>
       </div>
     </div>
-    <p class="note">Fonte: detalhamento por elemento de despesa na <b>DCA-Anexo I-D</b> (SICONFI), grupo 4.5
-      (inversões financeiras), com destaque para o elemento 4.5.90.65 — constituição ou aumento de capital de
-      empresas. Base liquidada.</p>
+    <p class="note">Fontes: elemento de despesa na <b>DCA-Anexo I-D</b> (SICONFI), grupo 4.5 — destaque para o
+      elemento 4.5.90.65 (constituição/aumento de capital de empresas), base liquidada. Destinos das
+      capitalizações:
+      <a class="src" href="https://www.portalaz.com.br/noticia/geral/92883/etipi-empresa-digital-do-piaui-consome-mais-de-r-200-milhoes-se-prestar-contas/">Portal AZ — ETIPI (&gt;R$ 213 mi)</a> ·
+      <a class="src" href="https://www.portalaz.com.br/noticia/geral/92923/editorial-o-abismo-entre-a-eficiencia-da-piaui-conectado-e-o-colapso-da-etipi/">Portal AZ — editorial ETIPI</a>.</p>
   </section>
 
   <!-- NEW Investimento ampliado -->
@@ -1119,6 +1145,53 @@
     const mk=src=>AN.comps.map(k=>({name:AN.labels[k],value:src[k].var_total_real}));
     hbarRanked(document.getElementById('c-rankfull'),{items:mk(AN.full)});
     hbarRanked(document.getElementById('c-ranktarc'),{items:mk(AN.tarcisio)});
+  })();
+
+  // ===== NEW: drivers do resultado primário =====
+  (function(){
+    const demais=d=> d.despesa_primaria-(d.desp_corr_pessoal+d.desp_corr_outras+d.desp_cap_investimentos+d.desp_cap_inversoes);
+    const rows=[
+      {k:'receita_primaria',l:'Receita primária'},
+      {k:'desp_corr_pessoal',l:'  (−) Pessoal'},
+      {k:'desp_corr_outras',l:'  (−) Outras desp. correntes'},
+      {k:'desp_cap_investimentos',l:'  (−) Investimentos'},
+      {k:'desp_cap_inversoes',l:'  (−) Inversões financeiras'},
+      {k:'_demais',l:'  (−) Demais desp. primárias'},
+      {k:'despesa_primaria',l:'(=) Despesa primária'},
+      {k:'resultado_primario',l:'Resultado primário',res:true},
+    ];
+    let h='<thead><tr><th>R$ bilhões</th>';
+    F.forEach(d=>h+=`<th>${d.ano}${d.ano===2026?'*':''}</th>`); h+='</tr></thead><tbody>';
+    rows.forEach(r=>{
+      const grp = r.k==='despesa_primaria'||r.k==='receita_primaria';
+      h+=`<tr><td${grp?' style="font-weight:700"':''}>${r.l.replace(/^  /,'&nbsp;&nbsp;')}</td>`;
+      F.forEach(d=>{
+        const v = r.k==='_demais'?demais(d):d[r.k];
+        const disp = v==null?'—':nf(v/1e9,1);
+        let st=grp?'font-weight:700;':'';
+        if(r.res) st=(v<0?'color:var(--crit)':'color:var(--good)')+';font-weight:700';
+        h+=`<td class="tnum" style="${st}">${disp}</td>`;
+      });
+      h+='</tr>';
+    });
+    h+='</tbody>';
+    document.getElementById('tbl-prim').innerHTML=h;
+    // drivers (variação real 2017->2025, via real_series)
+    const rs=AN.real_series, dR=k=>(rs[k]['2025']-rs[k]['2017'])/1e9;
+    const items=[
+      {n:'Receita corrente (a favor)',v:dR('receita_corrente'),c:S.good},
+      {n:'Outras desp. correntes',v:-dR('desp_corr_outras'),c:S.crit},
+      {n:'Investimentos',v:-dR('desp_cap_investimentos'),c:S.crit},
+      {n:'Pessoal',v:-dR('desp_corr_pessoal'),c:S.crit},
+      {n:'Inversões financeiras',v:-dR('desp_cap_inversoes'),c:S.crit},
+    ];
+    const mx=Math.max(...items.map(i=>Math.abs(i.v)))||1;
+    const net=items.reduce((s,i)=>s+i.v,0);
+    document.getElementById('prim-drivers').innerHTML=items.map(it=>`<div class="limrow" style="margin-bottom:11px">
+        <div class="lh"><span class="ln">${it.n}</span><span class="lv" style="color:${it.c}">${it.v>=0?'+':''}${nf(it.v,1)} bi</span></div>
+        <div class="track"><div class="fill" style="width:${Math.abs(it.v)/mx*100}%;background:${it.c}"></div></div>
+      </div>`).join('')+
+      `<div class="limcap" style="margin-top:2px"><span>efeito líquido no resultado</span><span style="font-weight:700;color:${net<0?S.crit:S.good}">${net>=0?'+':''}${nf(net,1)} bi</span></div>`;
   })();
 
   // ===== NEW: radiografia inversões financeiras =====
