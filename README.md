@@ -110,6 +110,22 @@ motor de gráficos; muda apenas o texto analítico, específico de cada estado.
 
 ---
 
+## Sincronia com o painel de SP
+
+Este painel e o de **[São Paulo](https://github.com/couri-consult/panorama-fiscal-sp)**
+compartilham o mesmo **motor** — o CSS e as funções de gráfico em JS são idênticos; só mudam os
+**dados** e a **narrativa** de cada estado. Para não deixarem divergir sem querer, rode antes de
+publicar mudanças no motor:
+
+```bash
+python scripts/comparar_paineis.py      # assume os dois repos lado a lado em projetos/
+```
+
+Ele extrai o motor dos dois `index.html` e avisa: *"motor IDÊNTICO ✅"* ou lista exatamente o que
+divergiu (para você decidir se é motor — replicar no outro — ou conteúdo específico do estado).
+
+---
+
 ## Fontes
 
 - **SICONFI / Tesouro Nacional** — https://apidatalake.tesouro.gov.br/docs/siconfi/
