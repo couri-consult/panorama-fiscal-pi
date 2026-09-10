@@ -1167,9 +1167,9 @@
       {k:'desp_corr_outras',l:'  (−) Outras desp. correntes'},
       {k:'desp_cap_investimentos',l:'  (−) Investimentos'},
       {k:'desp_cap_inversoes',l:'  (−) Inversões financeiras'},
-      {k:'_demais',l:'  (−) Demais desp. primárias'},
+      {k:'_demais',l:'  (−) Demais desp. primárias',rdelta:1},
       {k:'despesa_primaria',l:'(=) Despesa primária',grp:1},
-      {k:'resultado_primario',l:'Resultado primário',res:1},
+      {k:'resultado_primario',l:'Resultado primário',res:1,rdelta:1},
     ];
     function demaisOf(o){const dp=o.despesa_primaria; if(dp==null)return null;
       return dp-((o.desp_corr_pessoal||0)+(o.desp_corr_outras||0)+(o.desp_cap_investimentos||0)+(o.desp_cap_inversoes||0));}
@@ -1189,9 +1189,9 @@
         h+=`<td class="tnum" style="${st}">${vfmt(v)}</td>`;});
       const v26=val(r.k,2026);
       function cell(base){
-        if(r.res){const d=(v26==null||base==null)?null:(v26-base)/1e9;
+        if(r.rdelta){const d=(v26==null||base==null)?null:(v26-base)/1e9;
           const c=d==null?'':(d<0?'color:var(--crit)':'color:var(--good)');
-          return `<td class="tnum" style="font-weight:600;${c}">${d==null?'—':(d>=0?'+':'')+nf(d,1)}</td>`;}
+          return `<td class="tnum" style="font-weight:600;${c}" title="variação em R$ bi">${d==null?'—':(d>=0?'+':'')+nf(d,1)}</td>`;}
         const p=pct(base,v26); const c=p==null?'':(p<0?'color:var(--crit)':'color:var(--ink-2)');
         return `<td class="tnum" style="${c}">${p==null?'—':(p>=0?'+':'')+nf(p,0)+'%'}</td>`;
       }
