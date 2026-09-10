@@ -228,18 +228,14 @@
       amortização, que são financeiros). Decompondo os componentes ao longo do tempo, fica claro o balanço de
       forças no Piauí: a <b>receita cresceu forte (joga a favor)</b>, mas as <b>despesas primárias cresceram
       mais</b>, empurrando o resultado para o déficit. Valores em R$ bilhões correntes.</p>
-    <div class="panel" style="margin-bottom:18px">
-      <h3>Drivers da variação real · 2017 → 2025</h3>
-      <p class="psub">Quanto cada item adicionou (+) ou subtraiu (−) do resultado · R$ bilhões reais (base 2025)</p>
-      <div class="limbars" id="prim-drivers"></div>
-    </div>
     <div class="tablewrap"><table id="tbl-prim"></table></div>
-    <p class="note">"Demais desp. primárias" = despesa primária menos os quatro componentes destacados; inclui
-      sobretudo despesas <b>intraorçamentárias/RPPS</b> e transferências. O <b>Resultado primário</b> é o valor
-      oficial do RREO Anexo 06 (com RPPS) e pode diferir levemente de (Receita − Despesa) da tabela por ajustes de
-      RPPS na apuração. Base liquidada; 2026 é parcial (até junho). Leitura: no período, a receita real subiu
-      ~R$ 7 bi, mas o custeio (outras despesas correntes, +R$ 3,2 bi), os investimentos (+R$ 2,2 bi) e o pessoal
-      (+R$ 1,9 bi) subiram mais no conjunto — daí o giro para déficit.</p>
+    <p class="note">As três colunas à direita mostram a <b>variação nominal acumulada</b> de cada linha em três
+      horizontes, com <b>2026 = projeção anual</b> (Previsão/Dotação Atualizada do RREO — a despesa é a dotação
+      autorizada, teto de execução, por isso o resultado projetado tende a ser conservador). "Demais desp.
+      primárias" = despesa primária menos os quatro componentes; inclui sobretudo <b>intraorçamentárias/RPPS</b> e
+      transferências. O <b>Resultado primário</b> é o valor oficial do RREO Anexo 06 (com RPPS) — para essa linha,
+      que troca de sinal, a variação vai em R$ bilhões, não em %. Leitura: a receita cresceu forte, mas o custeio,
+      os investimentos e o pessoal cresceram mais no conjunto — daí o giro para déficit.</p>
   </section>
 
   <!-- 2 Despesa corrente -->
@@ -262,46 +258,40 @@
     </div>
   </section>
 
-  <!-- 3 Receitas -->
-  <section>
-    <div class="sec-head"><span class="sec-num"></span><h2>Receitas correntes e arrecadação de impostos</h2></div>
-    <p class="sec-desc">Receita corrente total e a parcela tributária (impostos, taxas e contribuições de melhoria),
-      que responde por cerca de três quartos da receita corrente do Estado. R$ bilhões, base realizada.</p>
-    <div class="panel"><h3>Receita corrente × impostos, taxas e contribuições</h3>
-      <p class="psub">Linhas · R$ bilhões · 2017–2025</p>
-      <div class="chart" id="c-rec"></div>
-      <div class="legend" id="l-rec"></div>
-    </div>
-  </section>
-
   <!-- NEW Valores reais -->
   <section>
     <div class="sec-head"><span class="sec-num"></span><h2>Valores reais e crescimento por componente</h2></div>
     <p class="sec-desc">Séries deflacionadas pelo IPCA (média anual, <b>base = preços de 2025</b>), o que remove o
       efeito da inflação — <b>+50,6% acumulados de 2017 a 2025</b> e <b>+14,6% de 2022 a 2025</b>. Em termos reais
-      fica nítido qual gasto de fato cresceu. Ranking do crescimento real acumulado por componente no período
-      completo e apenas na gestão Fonteles (2022 = último ano herdado → 2025).</p>
+      fica nítido qual gasto de fato cresceu. O crescimento é mostrado <b>separado por agregados e pelos componentes
+      que os compõem</b>, no período completo e na gestão recente (2022 = último ano herdado → 2025).</p>
     <div class="panel" style="margin-bottom:18px">
-      <h3>Trajetória real — número-índice (2017 = 100, preços de 2025)</h3>
-      <p class="psub">Linhas · deflacionado pelo IPCA · exercícios encerrados 2017–2025</p>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">
+        <div><h3>Trajetória real — número-índice</h3>
+          <p class="psub">Linhas · deflacionado pelo IPCA (preços de 2025) · exercícios encerrados</p></div>
+        <label style="font-size:12.5px;color:var(--ink-2)">ano-base (=100):
+          <select id="c-realidx-base" style="font:inherit;font-size:12.5px;padding:3px 7px;border:1px solid var(--panel-line);border-radius:6px;background:var(--surface);color:var(--ink);margin-left:4px"></select></label>
+      </div>
       <div class="chart" id="c-realidx"></div>
       <div class="legend" id="l-realidx"></div>
     </div>
+    <p style="font-weight:700;color:var(--ink);font-size:15px;margin:6px 0 2px">Crescimento real — agregados</p>
+    <p class="psub" style="margin:0 0 10px;color:var(--ink-3);font-size:12.5px">Variação real acumulada · %</p>
     <div class="grid2">
-      <div class="panel"><h3>Crescimento real acumulado · período completo</h3>
-        <p class="psub">Variação real % · 2017 → 2025 · ordenado</p>
-        <div class="chart" id="c-rankfull"></div>
-      </div>
-      <div class="panel"><h3>Crescimento real acumulado · gestão Fonteles</h3>
-        <p class="psub">Variação real % · 2022 → 2025 · ordenado</p>
-        <div class="chart" id="c-ranktarc"></div>
-      </div>
+      <div class="panel"><h3>Período completo · 2017 → 2025</h3><div class="chart" id="c-aggfull"></div></div>
+      <div class="panel"><h3>Gestão recente · 2022 → 2025</h3><div class="chart" id="c-aggtarc"></div></div>
+    </div>
+    <p style="font-weight:700;color:var(--ink);font-size:15px;margin:18px 0 2px">Crescimento real — componentes</p>
+    <p class="psub" style="margin:0 0 10px;color:var(--ink-3);font-size:12.5px">Variação real acumulada · % · itens que compõem os agregados acima</p>
+    <div class="grid2">
+      <div class="panel"><h3>Período completo · 2017 → 2025</h3><div class="chart" id="c-compfull"></div></div>
+      <div class="panel"><h3>Gestão recente · 2022 → 2025</h3><div class="chart" id="c-comptarc"></div></div>
     </div>
     <p class="note">Leitura: o retrato é de um Estado que <b>se endivida para investir</b>. No período completo, os
       itens que mais cresceram em termos reais são <b>investimentos (+216%)</b>, <b>despesa de capital (+227%)</b> e
       o <b>serviço da dívida — juros +482%</b> (de base baixa); o <b>pessoal cresceu bem menos (+25%) que a
-      receita (+55%)</b>, aliviando a folha. Na gestão Fonteles o padrão se mantém (investimentos +21%, juros
-      +281%). As duas seções seguintes detalham o investimento e o seu financiamento.</p>
+      receita (+55%)</b>. Na gestão recente o padrão se mantém (investimentos +21%, juros +281%). As duas seções
+      seguintes detalham o investimento e o seu financiamento.</p>
   </section>
 
   <!-- NEW Radiografia inversões -->
@@ -709,7 +699,7 @@
 <script id="natl" type="application/json">[{"uf":"AC","capag":"C","dc":34.95},{"uf":"AL","capag":"B+","dc":86.90},{"uf":"AM","capag":"B+","dc":42.80},{"uf":"AP","capag":"A","dc":55.87},{"uf":"BA","capag":"B+","dc":54.22},{"uf":"CE","capag":"A+","dc":52.13},{"uf":"DF","capag":"C","dc":30.85},{"uf":"ES","capag":"A+","dc":31.88},{"uf":"GO","capag":"B+","dc":65.53},{"uf":"MA","capag":"A","dc":23.32},{"uf":"MG","capag":"D","dc":181.78},{"uf":"MS","capag":"B+","dc":47.11},{"uf":"MT","capag":"A+","dc":15.55},{"uf":"PA","capag":"B+","dc":21.16},{"uf":"PB","capag":"A+","dc":40.24},{"uf":"PE","capag":"B+","dc":42.80},{"uf":"PI","capag":"B+","dc":76.71},{"uf":"PR","capag":"A+","dc":44.72},{"uf":"RJ","capag":"D","dc":231.81},{"uf":"RN","capag":"C","dc":41.73},{"uf":"RO","capag":"A+","dc":33.36},{"uf":"RR","capag":"A","dc":30.58},{"uf":"RS","capag":"C","dc":224.02},{"uf":"SC","capag":"A+","dc":51.44},{"uf":"SE","capag":"A","dc":34.55},{"uf":"SP","capag":"B","dc":147.35},{"uf":"TO","capag":"B+","dc":27.45}]</script>
 <div class="tt" id="tt"></div>
 
-<script id="data" type="application/json">{"fiscal": [{"ano": 2017, "receita_corrente": 8364208888.99, "receita_impostos_taxas": 3096488789.46, "receita_impostos": 2828894372.88, "desp_corrente_total": 7711102601.03, "desp_corr_pessoal": 5054420539.5, "desp_corr_juros": 158894134.7, "desp_corr_outras": 2497787926.83, "desp_capital_total": 1023064632.91, "desp_cap_investimentos": 671028151.39, "desp_cap_inversoes": 87501203.85, "desp_cap_amortizacao": 264535277.67, "resultado_corrente": 653106287.96, "desp_corr_sobre_rec_corr": 92.19165498341752, "rcl": 8005700615.63, "receita_primaria": 9169618738.27, "despesa_primaria": 9055194027.06, "resultado_primario": 114424711.21, "pessoal_dtp": 3818728199.13, "pessoal_rcl_ajust": 7999757939.63, "pessoal_pct_rcl": 47.74, "pessoal_lim_max": 49.0, "pessoal_lim_prud": 46.55, "pessoal_lim_alerta": 44.1, "dc_bruta": 4778471817.68, "dcl": 3288148476.62, "divida_rcl_aj": 8005700615.63, "dc_pct_rcl": 59.69, "dcl_pct_rcl": 41.07, "divida_limite": 16011401231.26, "caixa_bruta_a2": 1734984597.33, "garantias_total": null, "garantias_pct_rcl": null, "garantias_limite": 1761254135.44, "opcredito_total": 490536363.77, "opcredito_apurado": 490536363.77, "opcredito_pct_rcl": 6.13, "opcredito_limite": 16.0, "caixa_bruta": 1508455712.1, "caixa_liquida": 1264502502.06}, {"ano": 2018, "receita_corrente": 9068961601.58, "receita_impostos_taxas": 3662231424.91, "receita_impostos": 3366639025.48, "desp_corrente_total": 8419061033.16, "desp_corr_pessoal": 5348957912.19, "desp_corr_juros": 143066260.03, "desp_corr_outras": 2927036860.94, "desp_capital_total": 1045973190.33, "desp_cap_investimentos": 782792363.21, "desp_cap_inversoes": 10282888.34, "desp_cap_amortizacao": 252897938.78, "resultado_corrente": 649900568.4200001, "desp_corr_sobre_rec_corr": 92.83379291950278, "rcl": 8633503898.16, "receita_primaria": 9103127977.54, "despesa_primaria": 9932337820.98, "resultado_primario": -139492390.63, "pessoal_dtp": 4187088654.05, "pessoal_rcl_ajust": 8629844004.16, "pessoal_pct_rcl": 48.52, "pessoal_lim_max": 49.0, "pessoal_lim_prud": 46.55, "pessoal_lim_alerta": 44.1, "dc_bruta": 5838948374.25, "dcl": 4356652695.42, "divida_rcl_aj": 8633503898.16, "dc_pct_rcl": 67.63, "dcl_pct_rcl": 50.46, "divida_limite": 17267007796.32, "caixa_bruta_a2": 2531533675.31, "garantias_total": null, "garantias_pct_rcl": null, "garantias_limite": 1899370857.6, "opcredito_total": 457170125.22, "opcredito_apurado": 438210475.67, "opcredito_pct_rcl": 5.08, "opcredito_limite": 16.0, "caixa_bruta": 2277078940.17, "caixa_liquida": 1198257267.74}, {"ano": 2019, "receita_corrente": 9939607013.48, "receita_impostos_taxas": 3808290962.36, "receita_impostos": 3481360892.14, "desp_corrente_total": 10222136764.12, "desp_corr_pessoal": 6715048855.7, "desp_corr_juros": 407206841.37, "desp_corr_outras": 3099881067.05, "desp_capital_total": 1178263254.67, "desp_cap_investimentos": 559043470.49, "desp_cap_inversoes": 108953605.68, "desp_cap_amortizacao": 510266178.5, "resultado_corrente": -282529750.6400013, "desp_corr_sobre_rec_corr": 102.84246399537565, "rcl": 9470871217.32, "receita_primaria": 9964255718.8, "despesa_primaria": 11368696212.73, "resultado_primario": -993644063.94, "pessoal_dtp": 4554778009.3, "pessoal_rcl_ajust": 9465261443.32, "pessoal_pct_rcl": 48.12, "pessoal_lim_max": 49.0, "pessoal_lim_prud": 46.55, "pessoal_lim_alerta": 44.1, "dc_bruta": 5556042195.05, "dcl": 5181842289.41, "divida_rcl_aj": 9470871217.32, "dc_pct_rcl": 58.66, "dcl_pct_rcl": 54.71, "divida_limite": 18941742434.64, "caixa_bruta_a2": 1964181656.67, "garantias_total": null, "garantias_pct_rcl": null, "garantias_limite": 1980001884.17, "opcredito_total": 438712332.43, "opcredito_apurado": 402212559.62, "opcredito_pct_rcl": 4.25, "opcredito_limite": 16.0, "caixa_bruta": 1788563600.18, "caixa_liquida": 137714880.95}, {"ano": 2020, "receita_corrente": 12320534566.06, "receita_impostos_taxas": 3882141943.61, "receita_impostos": 3578993856.79, "desp_corrente_total": 9606762895.77, "desp_corr_pessoal": 6074469405.38, "desp_corr_juros": 163831038.27, "desp_corr_outras": 3368462452.12, "desp_capital_total": 1186658899.37, "desp_cap_investimentos": 739845167.83, "desp_cap_inversoes": 52155689.89, "desp_cap_amortizacao": 394658041.65, "resultado_corrente": 2713771670.289999, "desp_corr_sobre_rec_corr": 77.97358827460488, "rcl": 11769739826.7, "receita_primaria": 12361717137.16, "despesa_primaria": 10234932715.22, "resultado_primario": 1824258253.97, "pessoal_dtp": 4608594404.55, "pessoal_rcl_ajust": 11729771030.71, "pessoal_pct_rcl": 39.29, "pessoal_lim_max": 49.0, "pessoal_lim_prud": 46.55, "pessoal_lim_alerta": 44.1, "dc_bruta": 6620917010.43, "dcl": 4367120256.94, "divida_rcl_aj": 11748154245.71, "dc_pct_rcl": 56.36, "dcl_pct_rcl": 37.17, "divida_limite": 23496308491.42, "caixa_bruta_a2": 3312311062.8, "garantias_total": null, "garantias_pct_rcl": null, "garantias_limite": 2584593934.06, "opcredito_total": 279318012.8, "opcredito_apurado": 151329273.72, "opcredito_pct_rcl": 1.29, "opcredito_limite": 16.0, "caixa_bruta": 3341460329.92, "caixa_liquida": 1856414230.33}, {"ano": 2021, "receita_corrente": 12073471905.9, "receita_impostos_taxas": 4630522531.45, "receita_impostos": 4249133095.93, "desp_corrente_total": 10235848260.64, "desp_corr_pessoal": 6038716252.54, "desp_corr_juros": 215703440.18, "desp_corr_outras": 3981428567.92, "desp_capital_total": 1835877761.73, "desp_cap_investimentos": 1189461105.25, "desp_cap_inversoes": 145583256.67, "desp_cap_amortizacao": 500833399.81, "resultado_corrente": 1837623645.2600002, "desp_corr_sobre_rec_corr": 84.77965858054468, "rcl": 11455231445.84, "receita_primaria": 12051863395.44, "despesa_primaria": 11355189182.38, "resultado_primario": 114056552.47, "pessoal_dtp": 4596148040.39, "pessoal_rcl_ajust": 11411172116.84, "pessoal_pct_rcl": 40.28, "pessoal_lim_max": 49.0, "pessoal_lim_prud": 46.55, "pessoal_lim_alerta": 44.1, "dc_bruta": 9046722686.49, "dcl": 5369389881.72, "divida_rcl_aj": 11441343980.84, "dc_pct_rcl": 79.07, "dcl_pct_rcl": 46.93, "divida_limite": 22882687961.68, "caixa_bruta_a2": 4395718975.5, "garantias_total": null, "garantias_pct_rcl": null, "garantias_limite": 2517095675.78, "opcredito_total": 1506420242.28, "opcredito_apurado": 1477380288.59, "opcredito_pct_rcl": 12.91, "opcredito_limite": 16.0, "caixa_bruta": 4281504378.39, "caixa_liquida": 3252220616.77}, {"ano": 2022, "receita_corrente": 14209024997.97, "receita_impostos_taxas": 4927826897.87, "receita_impostos": 4433451157.12, "desp_corrente_total": 12383238529.88, "desp_corr_pessoal": 7000655967.31, "desp_corr_juros": 318765232.18, "desp_corr_outras": 5063817330.39, "desp_capital_total": 2820866595.01, "desp_cap_investimentos": 2297971211.29, "desp_cap_inversoes": 148144207.81, "desp_cap_amortizacao": 374751175.91, "resultado_corrente": 1825786468.0900002, "desp_corr_sobre_rec_corr": 87.15051547624947, "rcl": 13517450096.11, "receita_primaria": 13830893072.4, "despesa_primaria": 14496747617.01, "resultado_primario": -1173141879.76, "pessoal_dtp": 5702169274.96, "pessoal_rcl_ajust": 13495207706.16, "pessoal_pct_rcl": 42.25, "pessoal_lim_max": 49.0, "pessoal_lim_prud": 46.55, "pessoal_lim_alerta": 44.1, "dc_bruta": 9067438865.9, "dcl": 6891399275.12, "divida_rcl_aj": 13507100759.16, "dc_pct_rcl": 67.13, "dcl_pct_rcl": 51.02, "divida_limite": 27014290391.22, "caixa_bruta_a2": 3050552546.87, "garantias_total": null, "garantias_pct_rcl": null, "garantias_limite": 2971562167.01, "opcredito_total": 143406268.11, "opcredito_apurado": 114563481.16, "opcredito_pct_rcl": 0.85, "opcredito_limite": 16.0, "caixa_bruta": 2695410006.66, "caixa_liquida": 1697975232.75}, {"ano": 2023, "receita_corrente": 16094558277.26, "receita_impostos_taxas": 5629430523.24, "receita_impostos": 5033249956.11, "desp_corrente_total": 13889625521.59, "desp_corr_pessoal": 8039038851.43, "desp_corr_juros": 573781732.13, "desp_corr_outras": 5276804938.03, "desp_capital_total": 3141809202.1, "desp_cap_investimentos": 2018902122.99, "desp_cap_inversoes": 344259858.22, "desp_cap_amortizacao": 778647220.89, "resultado_corrente": 2204932755.67, "desp_corr_sobre_rec_corr": 86.30013500410664, "rcl": 15380829481.76, "receita_primaria": 17634291337.89, "despesa_primaria": 17358108184.54, "resultado_primario": -78795008.98, "pessoal_dtp": 6163781348.0, "pessoal_rcl_ajust": 15352560354.63, "pessoal_pct_rcl": 40.15, "pessoal_lim_max": 49.0, "pessoal_lim_prud": 46.55, "pessoal_lim_alerta": 44.1, "dc_bruta": 10502539880.0, "dcl": 7236756157.34, "divida_rcl_aj": 15376524487.63, "dc_pct_rcl": 68.3, "dcl_pct_rcl": 47.06, "divida_limite": 30753948975.26, "caixa_bruta_a2": 4099864140.05, "garantias_total": null, "garantias_pct_rcl": null, "garantias_limite": 3382835387.28, "opcredito_total": 2047223097.91, "opcredito_apurado": 2000568397.91, "opcredito_pct_rcl": 13.01, "opcredito_limite": 16.0, "caixa_bruta": 3744688498.44, "caixa_liquida": 2731097104.09}, {"ano": 2024, "receita_corrente": 17981001087.44, "receita_impostos_taxas": 6448185793.08, "receita_impostos": 5786061702.57, "desp_corrente_total": 15897748652.46, "desp_corr_pessoal": 8909276886.04, "desp_corr_juros": 936624705.34, "desp_corr_outras": 6051847061.08, "desp_capital_total": 4312084727.78, "desp_cap_investimentos": 2940181434.28, "desp_cap_inversoes": 551131227.48, "desp_cap_amortizacao": 820772066.02, "resultado_corrente": 2083252434.9799995, "desp_corr_sobre_rec_corr": 88.4141465491864, "rcl": 17181161335.79, "receita_primaria": 19638662290.8, "despesa_primaria": 20434588254.54, "resultado_primario": -1733005722.17, "pessoal_dtp": 7124416506.14, "pessoal_rcl_ajust": 17101669200.12, "pessoal_pct_rcl": 41.66, "pessoal_lim_max": 49.0, "pessoal_lim_prud": 46.55, "pessoal_lim_alerta": 44.1, "dc_bruta": 13178868744.35, "dcl": 10752874948.48, "divida_rcl_aj": 17143155807.12, "dc_pct_rcl": 76.88, "dcl_pct_rcl": 62.72, "divida_limite": 34362322671.58, "caixa_bruta_a2": 3255816458.83, "garantias_total": null, "garantias_pct_rcl": null, "garantias_limite": 3771494277.57, "opcredito_total": 2416140668.46, "opcredito_apurado": 2367970977.26, "opcredito_pct_rcl": 13.81, "opcredito_limite": 16.0, "caixa_bruta": 3006246316.58, "caixa_liquida": 1888582428.42}, {"ano": 2025, "receita_corrente": 19568651527.29, "receita_impostos_taxas": 7129364137.52, "receita_impostos": 6388518032.6, "desp_corrente_total": 17822919438.6, "desp_corr_pessoal": 9519318145.06, "desp_corr_juros": 1392575852.35, "desp_corr_outras": 6911025441.19, "desp_capital_total": 5045153481.57, "desp_cap_investimentos": 3192024671.69, "desp_cap_inversoes": 845681506.66, "desp_cap_amortizacao": 1007447303.22, "resultado_corrente": 1745732088.6900024, "desp_corr_sobre_rec_corr": 91.0789351721275, "rcl": 18732289115.6, "receita_primaria": 21988898664.06, "despesa_primaria": 22595771820.95, "resultado_primario": -1253028103.22, "pessoal_dtp": 7052417642.0, "pessoal_rcl_ajust": 18659063456.64, "pessoal_pct_rcl": 37.8, "pessoal_lim_max": 49.0, "pessoal_lim_prud": 46.55, "pessoal_lim_alerta": 44.1, "dc_bruta": 15446811206.43, "dcl": 13350546206.89, "divida_rcl_aj": 18712321971.64, "dc_pct_rcl": 82.55, "dcl_pct_rcl": 71.35, "divida_limite": 37464578231.2, "caixa_bruta_a2": 2689844562.21, "garantias_total": null, "garantias_pct_rcl": null, "garantias_limite": 4116710833.76, "opcredito_total": 2891033102.48, "opcredito_apurado": 2873521910.78, "opcredito_pct_rcl": 15.36, "opcredito_limite": 16.0, "caixa_bruta": 2454486585.52, "caixa_liquida": 1642887154.45}, {"ano": 2026, "receita_corrente": 11296156486.04, "receita_impostos_taxas": 3830243987.62, "receita_impostos": 3387504884.41, "desp_corrente_total": 9473880612.4, "desp_corr_pessoal": 5001827800.11, "desp_corr_juros": 774512480.98, "desp_corr_outras": 3697540331.31, "desp_capital_total": 2720890775.04, "desp_cap_investimentos": 2031255072.15, "desp_cap_inversoes": 280299496.46, "desp_cap_amortizacao": 409336206.43, "resultado_corrente": 1822275873.6400013, "desp_corr_sobre_rec_corr": 83.86817785419312, "rcl": 20377278709.38, "receita_primaria": 12456818142.0, "despesa_primaria": 12234840049.3, "resultado_primario": 118859074.27, "pessoal_dtp": 7265052407.28, "pessoal_rcl_ajust": 19636840112.96, "pessoal_pct_rcl": 37.0, "pessoal_lim_max": 49.0, "pessoal_lim_prud": 46.55, "pessoal_lim_alerta": 44.1, "dc_bruta": 16997914853.39, "dcl": 12843933175.86, "divida_rcl_aj": 19695114338.96, "dc_pct_rcl": 86.31, "dcl_pct_rcl": 65.21, "divida_limite": 39390228677.92, "caixa_bruta_a2": 4631876621.3, "garantias_total": null, "garantias_pct_rcl": null, "garantias_limite": 4332925154.57, "opcredito_total": 2122251245.93, "opcredito_apurado": 2091608532.89, "opcredito_pct_rcl": 10.62, "opcredito_limite": 16.0, "caixa_bruta": 4631876621.3, "caixa_liquida": null}], "capag": [{"ano": 2018, "ind1": 59.71, "nota1": "A", "ind2": 94.8, "nota2": "B", "ind3": 121.41, "nota3": "C", "capag": "C", "nota1_inferida": true, "nota2_inferida": true, "nota3_inferida": true}, {"ano": 2019, "ind1": 67.49367889999999, "nota1": "B", "ind2": 94.7312103, "nota2": "B", "ind3": 79.5060304, "nota3": "A", "capag": "B"}, {"ano": 2020, "ind1": 59.585094500000004, "nota1": "A", "ind2": 97.8616396, "nota2": "C", "ind3": 347.73940630000004, "nota3": "C", "capag": "C"}, {"ano": 2021, "ind1": 56.25, "nota1": "A", "ind2": 91.22, "nota2": "B", "ind3": 53.66, "nota3": "A", "capag": "B"}, {"ano": 2022, "ind1": 79.0, "nota1": "B", "ind2": 88.86, "nota2": "A", "ind3": 37.2, "nota3": "A", "capag": "B"}, {"ano": 2023, "ind1": 68.93, "nota1": "B", "ind2": 89.9, "nota2": "B", "ind3": 55.85, "nota3": "A", "capag": "B"}, {"ano": 2024, "ind1": 68.56, "nota1": "B", "ind2": 92.05, "nota2": "B", "ind3": 1.39, "nota3": "B", "capag": "B+"}, {"ano": 2025, "ind1": 76.71, "nota1": "B", "ind2": 91.99, "nota2": "B", "ind3": 3.13, "nota3": "B", "capag": "B+"}], "meta": {"ente": "Governo do Estado do Piaui", "id_ente": 22, "fonte": "SICONFI/STN (RREO e RGF) e Boletim CAPAG/STN"}}</script>
+<script id="data" type="application/json">{"fiscal": [{"ano": 2017, "receita_corrente": 8364208888.99, "receita_impostos_taxas": 3096488789.46, "receita_impostos": 2828894372.88, "desp_corrente_total": 7711102601.03, "desp_corr_pessoal": 5054420539.5, "desp_corr_juros": 158894134.7, "desp_corr_outras": 2497787926.83, "desp_capital_total": 1023064632.91, "desp_cap_investimentos": 671028151.39, "desp_cap_inversoes": 87501203.85, "desp_cap_amortizacao": 264535277.67, "resultado_corrente": 653106287.96, "desp_corr_sobre_rec_corr": 92.19165498341752, "rcl": 8005700615.63, "receita_primaria": 9169618738.27, "despesa_primaria": 9055194027.06, "resultado_primario": 114424711.21, "projecao": {"receita_primaria": 8159675725.0, "despesa_primaria": 11176237658.0, "desp_corr_pessoal": 5350476108.0, "desp_corr_outras": 3098546704.0, "desp_cap_investimentos": 1786593440.0, "desp_cap_inversoes": 88762607.0, "resultado_primario": -3016561933.0}, "pessoal_dtp": 3818728199.13, "pessoal_rcl_ajust": 7999757939.63, "pessoal_pct_rcl": 47.74, "pessoal_lim_max": 49.0, "pessoal_lim_prud": 46.55, "pessoal_lim_alerta": 44.1, "dc_bruta": 4778471817.68, "dcl": 3288148476.62, "divida_rcl_aj": 8005700615.63, "dc_pct_rcl": 59.69, "dcl_pct_rcl": 41.07, "divida_limite": 16011401231.26, "caixa_bruta_a2": 1734984597.33, "garantias_total": null, "garantias_pct_rcl": null, "garantias_limite": 1761254135.44, "opcredito_total": 490536363.77, "opcredito_apurado": 490536363.77, "opcredito_pct_rcl": 6.13, "opcredito_limite": 16.0, "caixa_bruta": 1508455712.1, "caixa_liquida": 1264502502.06}, {"ano": 2018, "receita_corrente": 9068961601.58, "receita_impostos_taxas": 3662231424.91, "receita_impostos": 3366639025.48, "desp_corrente_total": 8419061033.16, "desp_corr_pessoal": 5348957912.19, "desp_corr_juros": 143066260.03, "desp_corr_outras": 2927036860.94, "desp_capital_total": 1045973190.33, "desp_cap_investimentos": 782792363.21, "desp_cap_inversoes": 10282888.34, "desp_cap_amortizacao": 252897938.78, "resultado_corrente": 649900568.4200001, "desp_corr_sobre_rec_corr": 92.83379291950278, "rcl": 8633503898.16, "receita_primaria": 9103127977.54, "despesa_primaria": 9932337820.98, "resultado_primario": -139492390.63, "projecao": {"receita_primaria": 8414323740.0, "despesa_primaria": 11393779059.0, "desp_corr_pessoal": 5721025150.0, "desp_corr_outras": 3358928693.06, "desp_cap_investimentos": 1371458183.94, "desp_cap_inversoes": 54445251.0, "resultado_primario": -2979455319.0}, "pessoal_dtp": 4187088654.05, "pessoal_rcl_ajust": 8629844004.16, "pessoal_pct_rcl": 48.52, "pessoal_lim_max": 49.0, "pessoal_lim_prud": 46.55, "pessoal_lim_alerta": 44.1, "dc_bruta": 5838948374.25, "dcl": 4356652695.42, "divida_rcl_aj": 8633503898.16, "dc_pct_rcl": 67.63, "dcl_pct_rcl": 50.46, "divida_limite": 17267007796.32, "caixa_bruta_a2": 2531533675.31, "garantias_total": null, "garantias_pct_rcl": null, "garantias_limite": 1899370857.6, "opcredito_total": 457170125.22, "opcredito_apurado": 438210475.67, "opcredito_pct_rcl": 5.08, "opcredito_limite": 16.0, "caixa_bruta": 2277078940.17, "caixa_liquida": 1198257267.74}, {"ano": 2019, "receita_corrente": 9939607013.48, "receita_impostos_taxas": 3808290962.36, "receita_impostos": 3481360892.14, "desp_corrente_total": 10222136764.12, "desp_corr_pessoal": 6715048855.7, "desp_corr_juros": 407206841.37, "desp_corr_outras": 3099881067.05, "desp_capital_total": 1178263254.67, "desp_cap_investimentos": 559043470.49, "desp_cap_inversoes": 108953605.68, "desp_cap_amortizacao": 510266178.5, "resultado_corrente": -282529750.6400013, "desp_corr_sobre_rec_corr": 102.84246399537565, "rcl": 9470871217.32, "receita_primaria": 9964255718.8, "despesa_primaria": 11368696212.73, "resultado_primario": -993644063.94, "projecao": {"receita_primaria": 8956586551.0, "despesa_primaria": 13178364372.0, "desp_corr_pessoal": 6889240027.0, "desp_corr_outras": 3793611156.0, "desp_cap_investimentos": 1482904155.0, "desp_cap_inversoes": 120364258.0, "resultado_primario": -4221777821.0}, "pessoal_dtp": 4554778009.3, "pessoal_rcl_ajust": 9465261443.32, "pessoal_pct_rcl": 48.12, "pessoal_lim_max": 49.0, "pessoal_lim_prud": 46.55, "pessoal_lim_alerta": 44.1, "dc_bruta": 5556042195.05, "dcl": 5181842289.41, "divida_rcl_aj": 9470871217.32, "dc_pct_rcl": 58.66, "dcl_pct_rcl": 54.71, "divida_limite": 18941742434.64, "caixa_bruta_a2": 1964181656.67, "garantias_total": null, "garantias_pct_rcl": null, "garantias_limite": 1980001884.17, "opcredito_total": 438712332.43, "opcredito_apurado": 402212559.62, "opcredito_pct_rcl": 4.25, "opcredito_limite": 16.0, "caixa_bruta": 1788563600.18, "caixa_liquida": 137714880.95}, {"ano": 2020, "receita_corrente": 12320534566.06, "receita_impostos_taxas": 3882141943.61, "receita_impostos": 3578993856.79, "desp_corrente_total": 9606762895.77, "desp_corr_pessoal": 6074469405.38, "desp_corr_juros": 163831038.27, "desp_corr_outras": 3368462452.12, "desp_capital_total": 1186658899.37, "desp_cap_investimentos": 739845167.83, "desp_cap_inversoes": 52155689.89, "desp_cap_amortizacao": 394658041.65, "resultado_corrente": 2713771670.289999, "desp_corr_sobre_rec_corr": 77.97358827460488, "rcl": 11769739826.7, "receita_primaria": 12361717137.16, "despesa_primaria": 10234932715.22, "resultado_primario": 1824258253.97, "projecao": {"receita_primaria": 11286662624.0, "despesa_primaria": 12842358526.0, "desp_corr_pessoal": 6364909427.0, "desp_corr_outras": 4470916096.22, "desp_cap_investimentos": 1944235204.78, "desp_cap_inversoes": 62297692.0, "resultado_primario": -1555695902.0}, "pessoal_dtp": 4608594404.55, "pessoal_rcl_ajust": 11729771030.71, "pessoal_pct_rcl": 39.29, "pessoal_lim_max": 49.0, "pessoal_lim_prud": 46.55, "pessoal_lim_alerta": 44.1, "dc_bruta": 6620917010.43, "dcl": 4367120256.94, "divida_rcl_aj": 11748154245.71, "dc_pct_rcl": 56.36, "dcl_pct_rcl": 37.17, "divida_limite": 23496308491.42, "caixa_bruta_a2": 3312311062.8, "garantias_total": null, "garantias_pct_rcl": null, "garantias_limite": 2584593934.06, "opcredito_total": 279318012.8, "opcredito_apurado": 151329273.72, "opcredito_pct_rcl": 1.29, "opcredito_limite": 16.0, "caixa_bruta": 3341460329.92, "caixa_liquida": 1856414230.33}, {"ano": 2021, "receita_corrente": 12073471905.9, "receita_impostos_taxas": 4630522531.45, "receita_impostos": 4249133095.93, "desp_corrente_total": 10235848260.64, "desp_corr_pessoal": 6038716252.54, "desp_corr_juros": 215703440.18, "desp_corr_outras": 3981428567.92, "desp_capital_total": 1835877761.73, "desp_cap_investimentos": 1189461105.25, "desp_cap_inversoes": 145583256.67, "desp_cap_amortizacao": 500833399.81, "resultado_corrente": 1837623645.2600002, "desp_corr_sobre_rec_corr": 84.77965858054468, "rcl": 11455231445.84, "receita_primaria": 12051863395.44, "despesa_primaria": 11355189182.38, "resultado_primario": 114056552.47, "projecao": {"receita_primaria": 10792670496.0, "despesa_primaria": 14680448997.0, "desp_corr_pessoal": 6150431528.0, "desp_corr_outras": 5046582049.97, "desp_cap_investimentos": 3335970815.03, "desp_cap_inversoes": 147442927.0, "resultado_primario": -3887778501.0}, "pessoal_dtp": 4596148040.39, "pessoal_rcl_ajust": 11411172116.84, "pessoal_pct_rcl": 40.28, "pessoal_lim_max": 49.0, "pessoal_lim_prud": 46.55, "pessoal_lim_alerta": 44.1, "dc_bruta": 9046722686.49, "dcl": 5369389881.72, "divida_rcl_aj": 11441343980.84, "dc_pct_rcl": 79.07, "dcl_pct_rcl": 46.93, "divida_limite": 22882687961.68, "caixa_bruta_a2": 4395718975.5, "garantias_total": null, "garantias_pct_rcl": null, "garantias_limite": 2517095675.78, "opcredito_total": 1506420242.28, "opcredito_apurado": 1477380288.59, "opcredito_pct_rcl": 12.91, "opcredito_limite": 16.0, "caixa_bruta": 4281504378.39, "caixa_liquida": 3252220616.77}, {"ano": 2022, "receita_corrente": 14209024997.97, "receita_impostos_taxas": 4927826897.87, "receita_impostos": 4433451157.12, "desp_corrente_total": 12383238529.88, "desp_corr_pessoal": 7000655967.31, "desp_corr_juros": 318765232.18, "desp_corr_outras": 5063817330.39, "desp_capital_total": 2820866595.01, "desp_cap_investimentos": 2297971211.29, "desp_cap_inversoes": 148144207.81, "desp_cap_amortizacao": 374751175.91, "resultado_corrente": 1825786468.0900002, "desp_corr_sobre_rec_corr": 87.15051547624947, "rcl": 13517450096.11, "receita_primaria": 13830893072.4, "despesa_primaria": 14496747617.01, "resultado_primario": -1173141879.76, "projecao": {"receita_primaria": 12321180706.0, "despesa_primaria": 16556270662.03, "desp_corr_pessoal": 7349509202.0, "desp_corr_outras": 5932022064.12, "desp_cap_investimentos": 3125747248.88, "desp_cap_inversoes": 162863035.0, "resultado_primario": -4235089956.0300007}, "pessoal_dtp": 5702169274.96, "pessoal_rcl_ajust": 13495207706.16, "pessoal_pct_rcl": 42.25, "pessoal_lim_max": 49.0, "pessoal_lim_prud": 46.55, "pessoal_lim_alerta": 44.1, "dc_bruta": 9067438865.9, "dcl": 6891399275.12, "divida_rcl_aj": 13507100759.16, "dc_pct_rcl": 67.13, "dcl_pct_rcl": 51.02, "divida_limite": 27014290391.22, "caixa_bruta_a2": 3050552546.87, "garantias_total": null, "garantias_pct_rcl": null, "garantias_limite": 2971562167.01, "opcredito_total": 143406268.11, "opcredito_apurado": 114563481.16, "opcredito_pct_rcl": 0.85, "opcredito_limite": 16.0, "caixa_bruta": 2695410006.66, "caixa_liquida": 1697975232.75}, {"ano": 2023, "receita_corrente": 16094558277.26, "receita_impostos_taxas": 5629430523.24, "receita_impostos": 5033249956.11, "desp_corrente_total": 13889625521.59, "desp_corr_pessoal": 8039038851.43, "desp_corr_juros": 573781732.13, "desp_corr_outras": 5276804938.03, "desp_capital_total": 3141809202.1, "desp_cap_investimentos": 2018902122.99, "desp_cap_inversoes": 344259858.22, "desp_cap_amortizacao": 778647220.89, "resultado_corrente": 2204932755.67, "desp_corr_sobre_rec_corr": 86.30013500410664, "rcl": 15380829481.76, "receita_primaria": 17634291337.89, "despesa_primaria": 17358108184.54, "resultado_primario": -78795008.98, "projecao": {"receita_primaria": 15200137885.0, "despesa_primaria": 20031566890.82, "desp_corr_pessoal": 8233323420.9, "desp_corr_outras": 6398111016.92, "desp_cap_investimentos": 3363565558.0, "desp_cap_inversoes": 354805162.0, "resultado_primario": -4831429005.82}, "pessoal_dtp": 6163781348.0, "pessoal_rcl_ajust": 15352560354.63, "pessoal_pct_rcl": 40.15, "pessoal_lim_max": 49.0, "pessoal_lim_prud": 46.55, "pessoal_lim_alerta": 44.1, "dc_bruta": 10502539880.0, "dcl": 7236756157.34, "divida_rcl_aj": 15376524487.63, "dc_pct_rcl": 68.3, "dcl_pct_rcl": 47.06, "divida_limite": 30753948975.26, "caixa_bruta_a2": 4099864140.05, "garantias_total": null, "garantias_pct_rcl": null, "garantias_limite": 3382835387.28, "opcredito_total": 2047223097.91, "opcredito_apurado": 2000568397.91, "opcredito_pct_rcl": 13.01, "opcredito_limite": 16.0, "caixa_bruta": 3744688498.44, "caixa_liquida": 2731097104.09}, {"ano": 2024, "receita_corrente": 17981001087.44, "receita_impostos_taxas": 6448185793.08, "receita_impostos": 5786061702.57, "desp_corrente_total": 15897748652.46, "desp_corr_pessoal": 8909276886.04, "desp_corr_juros": 936624705.34, "desp_corr_outras": 6051847061.08, "desp_capital_total": 4312084727.78, "desp_cap_investimentos": 2940181434.28, "desp_cap_inversoes": 551131227.48, "desp_cap_amortizacao": 820772066.02, "resultado_corrente": 2083252434.9799995, "desp_corr_sobre_rec_corr": 88.4141465491864, "rcl": 17181161335.79, "receita_primaria": 19638662290.8, "despesa_primaria": 20434588254.54, "resultado_primario": -1733005722.17, "projecao": {"receita_primaria": 16621587994.0, "despesa_primaria": 22110065377.18, "desp_corr_pessoal": 8951099075.98, "desp_corr_outras": 6884599643.86, "desp_cap_investimentos": 3702230111.87, "desp_cap_inversoes": 553517856.58, "resultado_primario": -5488477383.18}, "pessoal_dtp": 7124416506.14, "pessoal_rcl_ajust": 17101669200.12, "pessoal_pct_rcl": 41.66, "pessoal_lim_max": 49.0, "pessoal_lim_prud": 46.55, "pessoal_lim_alerta": 44.1, "dc_bruta": 13178868744.35, "dcl": 10752874948.48, "divida_rcl_aj": 17143155807.12, "dc_pct_rcl": 76.88, "dcl_pct_rcl": 62.72, "divida_limite": 34362322671.58, "caixa_bruta_a2": 3255816458.83, "garantias_total": null, "garantias_pct_rcl": null, "garantias_limite": 3771494277.57, "opcredito_total": 2416140668.46, "opcredito_apurado": 2367970977.26, "opcredito_pct_rcl": 13.81, "opcredito_limite": 16.0, "caixa_bruta": 3006246316.58, "caixa_liquida": 1888582428.42}, {"ano": 2025, "receita_corrente": 19568651527.29, "receita_impostos_taxas": 7129364137.52, "receita_impostos": 6388518032.6, "desp_corrente_total": 17822919438.6, "desp_corr_pessoal": 9519318145.06, "desp_corr_juros": 1392575852.35, "desp_corr_outras": 6911025441.19, "desp_capital_total": 5045153481.57, "desp_cap_investimentos": 3192024671.69, "desp_cap_inversoes": 845681506.66, "desp_cap_amortizacao": 1007447303.22, "resultado_corrente": 1745732088.6900024, "desp_corr_sobre_rec_corr": 91.0789351721275, "rcl": 18732289115.6, "receita_primaria": 21988898664.06, "despesa_primaria": 22595771820.95, "resultado_primario": -1253028103.22, "projecao": {"receita_primaria": 20003709202.0, "despesa_primaria": 24184608712.01, "desp_corr_pessoal": 9651460123.98, "desp_corr_outras": 7685334400.94, "desp_cap_investimentos": 3822165471.58, "desp_cap_inversoes": 845962504.75, "resultado_primario": -4180899510.0099983}, "pessoal_dtp": 7052417642.0, "pessoal_rcl_ajust": 18659063456.64, "pessoal_pct_rcl": 37.8, "pessoal_lim_max": 49.0, "pessoal_lim_prud": 46.55, "pessoal_lim_alerta": 44.1, "dc_bruta": 15446811206.43, "dcl": 13350546206.89, "divida_rcl_aj": 18712321971.64, "dc_pct_rcl": 82.55, "dcl_pct_rcl": 71.35, "divida_limite": 37464578231.2, "caixa_bruta_a2": 2689844562.21, "garantias_total": null, "garantias_pct_rcl": null, "garantias_limite": 4116710833.76, "opcredito_total": 2891033102.48, "opcredito_apurado": 2873521910.78, "opcredito_pct_rcl": 15.36, "opcredito_limite": 16.0, "caixa_bruta": 2454486585.52, "caixa_liquida": 1642887154.45}, {"ano": 2026, "receita_corrente": 11296156486.04, "receita_impostos_taxas": 3830243987.62, "receita_impostos": 3387504884.41, "desp_corrente_total": 9473880612.4, "desp_corr_pessoal": 5001827800.11, "desp_corr_juros": 774512480.98, "desp_corr_outras": 3697540331.31, "desp_capital_total": 2720890775.04, "desp_cap_investimentos": 2031255072.15, "desp_cap_inversoes": 280299496.46, "desp_cap_amortizacao": 409336206.43, "resultado_corrente": 1822275873.6400013, "desp_corr_sobre_rec_corr": 83.86817785419312, "rcl": 20377278709.38, "receita_primaria": 12456818142.0, "despesa_primaria": 12234840049.3, "resultado_primario": 118859074.27, "projecao": {"receita_primaria": 22629398008.0, "despesa_primaria": 25731649448.49, "desp_corr_pessoal": 10209723351.08, "desp_corr_outras": 8060617179.46, "desp_cap_investimentos": 4236674876.38, "desp_cap_inversoes": 592010550.0, "resultado_primario": -3102251440.4900017}, "pessoal_dtp": 7265052407.28, "pessoal_rcl_ajust": 19636840112.96, "pessoal_pct_rcl": 37.0, "pessoal_lim_max": 49.0, "pessoal_lim_prud": 46.55, "pessoal_lim_alerta": 44.1, "dc_bruta": 16997914853.39, "dcl": 12843933175.86, "divida_rcl_aj": 19695114338.96, "dc_pct_rcl": 86.31, "dcl_pct_rcl": 65.21, "divida_limite": 39390228677.92, "caixa_bruta_a2": 4631876621.3, "garantias_total": null, "garantias_pct_rcl": null, "garantias_limite": 4332925154.57, "opcredito_total": 2122251245.93, "opcredito_apurado": 2091608532.89, "opcredito_pct_rcl": 10.62, "opcredito_limite": 16.0, "caixa_bruta": 4631876621.3, "caixa_liquida": null}], "capag": [{"ano": 2018, "ind1": 59.71, "nota1": "A", "ind2": 94.8, "nota2": "B", "ind3": 121.41, "nota3": "C", "capag": "C", "nota1_inferida": true, "nota2_inferida": true, "nota3_inferida": true}, {"ano": 2019, "ind1": 67.49367889999999, "nota1": "B", "ind2": 94.7312103, "nota2": "B", "ind3": 79.5060304, "nota3": "A", "capag": "B"}, {"ano": 2020, "ind1": 59.585094500000004, "nota1": "A", "ind2": 97.8616396, "nota2": "C", "ind3": 347.73940630000004, "nota3": "C", "capag": "C"}, {"ano": 2021, "ind1": 56.25, "nota1": "A", "ind2": 91.22, "nota2": "B", "ind3": 53.66, "nota3": "A", "capag": "B"}, {"ano": 2022, "ind1": 79.0, "nota1": "B", "ind2": 88.86, "nota2": "A", "ind3": 37.2, "nota3": "A", "capag": "B"}, {"ano": 2023, "ind1": 68.93, "nota1": "B", "ind2": 89.9, "nota2": "B", "ind3": 55.85, "nota3": "A", "capag": "B"}, {"ano": 2024, "ind1": 68.56, "nota1": "B", "ind2": 92.05, "nota2": "B", "ind3": 1.39, "nota3": "B", "capag": "B+"}, {"ano": 2025, "ind1": 76.71, "nota1": "B", "ind2": 91.99, "nota2": "B", "ind3": 3.13, "nota3": "B", "capag": "B+"}], "meta": {"ente": "Governo do Estado do Piaui", "id_ente": 22, "fonte": "SICONFI/STN (RREO e RGF) e Boletim CAPAG/STN"}}</script>
 <script>
 (function(){
   "use strict";
@@ -936,14 +926,6 @@
   stackedBar(document.getElementById('c-despcap'),{years:yFull,series:kcSeries,fmt:biFmt1});
   legend('l-despcap',kcSeries);
 
-  // ===== 03 receitas =====
-  const recS=[
-    {name:'Receita corrente',color:S.s1,data:full.map(d=>d.receita_corrente)},
-    {name:'Impostos, taxas e contrib.',color:S.s2,data:full.map(d=>d.receita_impostos_taxas)},
-  ];
-  lineChart(document.getElementById('c-rec'),{years:yFull,series:recS,fmt:biFmt});
-  legend('l-rec',recS,true);
-
   // ===== 04 divida =====
   const divS=[
     {name:'Dívida consolidada bruta (DC)',color:S.s2,data:allY.map(d=>d.dc_bruta)},
@@ -1149,73 +1131,73 @@
     });
   }
 
-  // ===== NEW: trajetória real indexada =====
+  // ===== NEW: trajetória real (seletor de base) + rankings agregados/componentes =====
   (function(){
+    const AGG=['receita_corrente','rcl','desp_corrente_total','desp_capital_total'];
+    const COMP=['receita_impostos_taxas','desp_corr_pessoal','desp_corr_juros','desp_corr_outras','desp_cap_investimentos','desp_cap_inversoes','desp_cap_amortizacao'];
     const keys=['receita_corrente','desp_corr_pessoal','desp_corr_juros','desp_cap_investimentos'];
     const names={receita_corrente:'Receita corrente',desp_corr_pessoal:'Pessoal',desp_corr_juros:'Juros da dívida',desp_cap_investimentos:'Investimentos'};
     const colors={receita_corrente:S.s1,desp_corr_pessoal:S.s3,desp_corr_juros:S.s2,desp_cap_investimentos:S.s7};
     const yrs=[]; for(let y=2017;y<=2025;y++)yrs.push(y);
-    const series=keys.map(k=>{
-      const base=AN.real_series[k]['2017'];
-      return {name:names[k],color:colors[k],data:yrs.map(y=>{const v=AN.real_series[k][y];return v==null?null:v/base*100;})};
-    });
-    lineChart(document.getElementById('c-realidx'),{years:yrs,series,fmt:v=>nf(v,0),valFmt:v=>nf(v,0)+' (2017=100)',
-      thresholds:[{y:100,label:'2017 = 100',color:col('axis')}]});
-    legend('l-realidx',series,true);
+    function renderIdx(base){
+      const series=keys.map(k=>{const b=AN.real_series[k][base];
+        return {name:names[k],color:colors[k],data:yrs.map(y=>{const v=AN.real_series[k][y];return (v==null||b==null)?null:v/b*100;})};});
+      lineChart(document.getElementById('c-realidx'),{years:yrs,series,fmt:v=>nf(v,0),valFmt:v=>nf(v,0)+' ('+base+'=100)',
+        thresholds:[{y:100,label:base+' = 100',color:col('axis')}]});
+      legend('l-realidx',series,true);
+    }
+    const sel=document.getElementById('c-realidx-base');
+    yrs.forEach(y=>{const o=document.createElement('option');o.value=y;o.textContent=y;if(y===2017)o.selected=true;sel.appendChild(o);});
+    sel.addEventListener('change',()=>renderIdx(+sel.value));
+    renderIdx(2017);
+    const mk=(src,ks)=>ks.map(k=>({name:AN.labels[k],value:src[k].var_total_real}));
+    hbarRanked(document.getElementById('c-aggfull'),{items:mk(AN.full,AGG)});
+    hbarRanked(document.getElementById('c-aggtarc'),{items:mk(AN.tarcisio,AGG)});
+    hbarRanked(document.getElementById('c-compfull'),{items:mk(AN.full,COMP)});
+    hbarRanked(document.getElementById('c-comptarc'),{items:mk(AN.tarcisio,COMP)});
   })();
 
-  // ===== NEW: rankings =====
+  // ===== NEW: drivers do resultado primário (tabela + variações) =====
   (function(){
-    const mk=src=>AN.comps.map(k=>({name:AN.labels[k],value:src[k].var_total_real}));
-    hbarRanked(document.getElementById('c-rankfull'),{items:mk(AN.full)});
-    hbarRanked(document.getElementById('c-ranktarc'),{items:mk(AN.tarcisio)});
-  })();
-
-  // ===== NEW: drivers do resultado primário =====
-  (function(){
-    const demais=d=> d.despesa_primaria-(d.desp_corr_pessoal+d.desp_corr_outras+d.desp_cap_investimentos+d.desp_cap_inversoes);
+    const byY={}; F.forEach(d=>byY[d.ano]=d);
+    const p26=(byY[2026]||{}).projecao||{};
     const rows=[
-      {k:'receita_primaria',l:'Receita primária'},
+      {k:'receita_primaria',l:'Receita primária',grp:1},
       {k:'desp_corr_pessoal',l:'  (−) Pessoal'},
       {k:'desp_corr_outras',l:'  (−) Outras desp. correntes'},
       {k:'desp_cap_investimentos',l:'  (−) Investimentos'},
       {k:'desp_cap_inversoes',l:'  (−) Inversões financeiras'},
       {k:'_demais',l:'  (−) Demais desp. primárias'},
-      {k:'despesa_primaria',l:'(=) Despesa primária'},
-      {k:'resultado_primario',l:'Resultado primário',res:true},
+      {k:'despesa_primaria',l:'(=) Despesa primária',grp:1},
+      {k:'resultado_primario',l:'Resultado primário',res:1},
     ];
+    function demaisOf(o){const dp=o.despesa_primaria; if(dp==null)return null;
+      return dp-((o.desp_corr_pessoal||0)+(o.desp_corr_outras||0)+(o.desp_cap_investimentos||0)+(o.desp_cap_inversoes||0));}
+    function val(k,ano){const o = ano===2026 ? p26 : byY[ano]; if(!o)return null;
+      return k==='_demais' ? demaisOf(o) : o[k];}
+    const anos=F.map(d=>d.ano);
+    const vfmt=v=>v==null?'—':nf(v/1e9,1);
+    const pct=(a,b)=>(a==null||b==null||a===0)?null:(b/a-1)*100;
     let h='<thead><tr><th>R$ bilhões</th>';
-    F.forEach(d=>h+=`<th>${d.ano}${d.ano===2026?'*':''}</th>`); h+='</tr></thead><tbody>';
+    anos.forEach(y=>h+=`<th>${y}${y===2026?' (proj.)':''}</th>`);
+    h+='<th>2017→26</th><th>2022→26</th><th>2025→26</th></tr></thead><tbody>';
     rows.forEach(r=>{
-      const grp = r.k==='despesa_primaria'||r.k==='receita_primaria';
-      h+=`<tr><td${grp?' style="font-weight:700"':''}>${r.l.replace(/^  /,'&nbsp;&nbsp;')}</td>`;
-      F.forEach(d=>{
-        const v = r.k==='_demais'?demais(d):d[r.k];
-        const disp = v==null?'—':nf(v/1e9,1);
-        let st=grp?'font-weight:700;':'';
-        if(r.res) st=(v<0?'color:var(--crit)':'color:var(--good)')+';font-weight:700';
-        h+=`<td class="tnum" style="${st}">${disp}</td>`;
-      });
-      h+='</tr>';
+      h+=`<tr><td${r.grp?' style="font-weight:700"':''}>${r.l.replace(/^  /,'&nbsp;&nbsp;')}</td>`;
+      anos.forEach(y=>{const v=val(r.k,y);
+        let st=r.grp?'font-weight:700;':'';
+        if(r.res) st=(v!=null&&v<0?'color:var(--crit)':'color:var(--good)')+';font-weight:700';
+        h+=`<td class="tnum" style="${st}">${vfmt(v)}</td>`;});
+      const v26=val(r.k,2026);
+      function cell(base){
+        if(r.res){const d=(v26==null||base==null)?null:(v26-base)/1e9;
+          const c=d==null?'':(d<0?'color:var(--crit)':'color:var(--good)');
+          return `<td class="tnum" style="font-weight:600;${c}">${d==null?'—':(d>=0?'+':'')+nf(d,1)}</td>`;}
+        const p=pct(base,v26); const c=p==null?'':(p<0?'color:var(--crit)':'color:var(--ink-2)');
+        return `<td class="tnum" style="${c}">${p==null?'—':(p>=0?'+':'')+nf(p,0)+'%'}</td>`;
+      }
+      h+=cell(val(r.k,2017))+cell(val(r.k,2022))+cell(val(r.k,2025))+'</tr>';
     });
-    h+='</tbody>';
-    document.getElementById('tbl-prim').innerHTML=h;
-    // drivers (variação real 2017->2025, via real_series)
-    const rs=AN.real_series, dR=k=>(rs[k]['2025']-rs[k]['2017'])/1e9;
-    const items=[
-      {n:'Receita corrente (a favor)',v:dR('receita_corrente'),c:S.good},
-      {n:'Outras desp. correntes',v:-dR('desp_corr_outras'),c:S.crit},
-      {n:'Investimentos',v:-dR('desp_cap_investimentos'),c:S.crit},
-      {n:'Pessoal',v:-dR('desp_corr_pessoal'),c:S.crit},
-      {n:'Inversões financeiras',v:-dR('desp_cap_inversoes'),c:S.crit},
-    ];
-    const mx=Math.max(...items.map(i=>Math.abs(i.v)))||1;
-    const net=items.reduce((s,i)=>s+i.v,0);
-    document.getElementById('prim-drivers').innerHTML=items.map(it=>`<div class="limrow" style="margin-bottom:11px">
-        <div class="lh"><span class="ln">${it.n}</span><span class="lv" style="color:${it.c}">${it.v>=0?'+':''}${nf(it.v,1)} bi</span></div>
-        <div class="track"><div class="fill" style="width:${Math.abs(it.v)/mx*100}%;background:${it.c}"></div></div>
-      </div>`).join('')+
-      `<div class="limcap" style="margin-top:2px"><span>efeito líquido no resultado</span><span style="font-weight:700;color:${net<0?S.crit:S.good}">${net>=0?'+':''}${nf(net,1)} bi</span></div>`;
+    document.getElementById('tbl-prim').innerHTML=h+'</tbody>';
   })();
 
   // ===== NEW: radiografia inversões financeiras =====
